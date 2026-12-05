@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Studio</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Thumbnail Studio</div>
+  <button class="link" id="setupBtn" type="button" aria-expanded="false" aria-controls="setup">AI settings</button>
+</header>
+
+<section class="setup" id="setup" hidden>
+  <div class="setup-grid">
+    <label>Planner <small>plans the shot</small><select id="brain"></select></label>
+    <label>New pictures<select id="newPainter"></select></label>
+    <label>Changes<select id="editPainter"></select></label>
+  </div>
+  <p class="hint" id="setupHint"></p>
+</section>
+
+<main class="layout">
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabMake" aria-selected="true" aria-controls="makePane">1. Make</button>
+      <button role="tab" id="tabEdit" aria-selected="false" aria-controls="editPane">2. Change</button>
+      <button role="tab" id="tabText" aria-selected="false" aria-controls="textPane">3. Text</button>
+    </div>
+
+    <!-- 1. Make -->
+    <form id="makePane" class="pane">
+      <label class="field">Describe your thumbnail
+        <textarea id="idea" rows="3" maxlength="2000" placeholder="escape the lava flood"></textarea>
+      </label>
+      <div class="field"><span class="label">Style</span><div class="chips" id="styles"></div></div>
+      <details>
+        <summary>More options</summary>
+        <div class="more">
+          <div class="seg" role="radiogroup" aria-label="Shape"><label><input type="radio" name="kind" value="thumbnail" checked> Thumbnail</label><label><input type="radio" name="kind" value="icon"> Icon</label></div>
+          <label class="inline">How many <select id="count"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <div class="field"><span class="label">Your pictures <small>characters, cars, places to put in</small></span>
+            <div class="drops" id="newPics"></div>
+            <label class="add">+ Add pictures<input type="file" id="newPicsInput" accept="image/*" multiple hidden></label>
+          </div>
+        </div>
+      </details>
+      <button class="primary" id="makeBtn" type="submit">Make it</button>
+    </form>
+
+    <!-- 2. Change -->
+    <form id="editPane" class="pane" hidden>
+      <p class="hint" id="editEmpty">Make a picture first, or bring in your own:</p>
+      <label class="add wide">Bring in a picture<input type="file" id="bringInput" accept="image/*" hidden></label>
+      <label class="field">What should change?
+        <textarea id="instruction" rows="3" maxlength="2000" placeholder="make it night"></textarea>
+      </label>
+      <details id="editMore">
+        <summary>More options</summary>
+        <div class="more">
+          <label class="check"><input type="checkbox" id="areaOnly"> Only change an area <small>paint over it</small></label>
+          <div class="brush" id="brushRow" hidden>
+            <label class="inline">Brush <input type="range" id="brushSize" min="8" max="160" value="48"></label>
+            <button type="button" class="link" id="clearMask">Clear</button>
+          </div>
+          <label class="check"><input type="checkbox" id="swapOn"> Swap in a picture <small>your car, pet, item</small></label>
+          <div id="swapRow" class="field" hidden>
+            <div class="drops" id="swapPic"></div>
+            <label class="add">Choose the picture<input type="file" id="swapInput" accept="image/*" hidden></label>
+            <input type="text" id="swapName" maxlength="80" placeholder="What is it? e.g. my red sports car">
+          </div>
+          <div class="field"><span class="label">Extra pictures</span>
+            <div class="drops" id="editPics"></div>
+            <label class="add">+ Add pictures<input type="file" id="editPicsInput" accept="image/*" multiple hidden></label>
+          </div>
+        </div>
+      </details>
+      <button class="primary" id="changeBtn" type="submit">Change it</button>
+    </form>
+
+    <!-- 3. Text -->
+    <div id="textPane" class="pane" hidden>
+      <p class="hint">Words go on top of the picture, so they stay sharp. Drag text on the picture to move it.</p>
+      <div class="suggest" id="suggest"></div>
+      <button class="primary" type="button" id="addText">+ Add text</button>
+      <div class="layers" id="layers"></div>
+      <div class="text-edit" id="textEdit" hidden>
+        <label class="field">Text<textarea id="tText" rows="2" maxlength="120"></textarea></label>
+        <label class="field">Font<select id="tFont">
+          <option value="Luckiest Guy">Luckiest Guy</option><option value="Titan One">Titan One</option><option value="Lilita One">Lilita One</option>
+          <option value="Bangers">Bangers</option><option value="Anton">Anton</option><option value="Creepster">Creepster</option>
+        </select></label>
+        <label class="field">Size<input type="range" id="tSize" min="3" max="30" value="12"></label>
+        <div class="colours">
+          <label>Colour<input type="color" id="tFill" value="#ffffff"></label>
+          <label>Fade to<input type="color" id="tFill2" value="#ffd23f"></label>
+          <label class="check"><input type="checkbox" id="tFade"> Fade</label>
+        </div>
+        <div class="colours">
+          <label>Outline<input type="color" id="tStroke" value="#111111"></label>
+          <label class="grow">Thickness<input type="range" id="tStrokeW" min="0" max="30" value="12"></label>
+        </div>
+        <div class="colours">
+          <label class="check"><input type="checkbox" id="tShadow" checked> Shadow</label>
+          <label class="grow">Tilt<input type="range" id="tTilt" min="-30" max="30" value="0"></label>
+        </div>
+        <button type="button" class="link danger" id="tDelete">Delete this text</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="notice" id="notice" role="status" hidden></div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="empty" id="emptyStage">Your thumbnail shows up here.</div>
+      <img id="current" alt="" hidden>
+      <canvas id="textCanvas" hidden></canvas>
+      <canvas id="maskCanvas" hidden></canvas>
+      <div class="working" id="working" hidden><div class="spinner"></div><span id="workingText">Making your picture...</span></div>
+    </div>
+    <div class="actions" id="actions" hidden>
+      <button type="button" class="primary small" id="downloadBtn">Download</button>
+      <button type="button" id="useBtn">Change this one</button>
+      <button type="button" id="textBtn">Add text</button>
+    </div>
+    <div class="handoff" id="handoff" hidden>
+      <h2>Make it in your own app</h2>
+      <ol>
+        <li>Open <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> or <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a>.</li>
+        <li>Attach these pictures in order: <span id="handoffPics" class="handoff-pics"></span> <button type="button" class="link" id="handoffAll">Download all</button></li>
+        <li>Paste this prompt: <button type="button" class="link" id="copyPrompt">Copy</button></li>
+      </ol>
+      <textarea id="handoffPrompt" rows="6" readonly></textarea>
+      <label class="add wide">Bring the picture you made back in<input type="file" id="handoffBack" accept="image/*" hidden></label>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

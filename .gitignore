@@ -1,0 +1,9 @@
+# Your keys and settings
+.env
+.env.*
+!.env.example
+# Pictures you make
+output/
+node_modules/
+.DS_Store
+Thumbs.db
