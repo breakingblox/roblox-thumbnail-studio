@@ -88,7 +88,7 @@ async function main() {
     const idea = words.join(" ");
     const pack = styleOf(style);
     const candidates = styleCandidates(pack.id, loadManifest(), idea);
-    console.log(`${instructions(pack, kind, pictures.length, candidates)}\n\n---\nThe player's idea: ${JSON.stringify({ idea })}\n\nAnswer with one JSON object matching this schema, and save it to a file for "make --brief":\n${JSON.stringify(briefSchema(candidates))}`);
+    console.log(`${instructions(pack, kind, pictures.length, candidates)}\n\n---\nThe player's idea: ${JSON.stringify({ idea })}\n\nAnswer with one JSON object matching this schema, and save it to a file for "make --brief":\n${JSON.stringify(briefSchema(candidates, pack))}`);
     return;
   }
   if (command === "add-ref") {

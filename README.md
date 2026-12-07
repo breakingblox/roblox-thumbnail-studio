@@ -11,53 +11,34 @@ pet or item.
 <img src="refs/anime-art/01-fire-swordsman-vs-ice-dragon.jpg" width="32%" alt="Anime art example: a fire swordsman against an ice dragon">
 </p>
 
-How it works:
+## How it works
 
-1. **A planner** (Claude, ChatGPT or Gemini) turns your idea into one clear shot: who is in it, what they're doing,
-   the layout, the camera and the faces. It understands typos, slang and other languages.
-2. **Style examples** from `refs/` are picked to match the shot, so the picture copies a finished look and not just
-   words.
-3. **An image maker** draws it: Gemini for new pictures, GPT Image for changes (it keeps the rest of the picture
-   closest to the original).
-4. **Safety rules** end every prompt, your words are checked first, and finished pictures get a free safety check when
-   an OpenAI key is set. Roblox players can be 13, so the studio keeps everything safe for them.
-
-No text is ever drawn into a picture by the AI: image models misspell it. Add titles, "+1" and prices in the studio's
-**Text** tab instead, where they stay sharp and you can move them. When your idea has words in it, the studio offers
-them there.
+1. You type an idea and pick a style.
+2. The AI plans one clear shot from it (who, doing what, where, with what face).
+3. It looks at three example thumbnails in that style (in `refs/`) so the picture comes out in the same look.
+4. It draws the picture. You can then change it in plain words, and add your own text on top.
+5. Safety rules go with every request, so pictures stay safe for players aged 13 and up.
 
 ## What you need
 
-- [Node.js](https://nodejs.org) 22.18 or newer. Nothing else to install: the studio has no dependencies.
-- One of these ways to pay for the AI (you can mix them):
+- [Node.js](https://nodejs.org) 22.18 or newer (nothing else to install).
+- **One** AI account. One is enough: it plans, draws and changes pictures on its own.
 
-| You have | Plan the shot | Make new pictures | Change pictures |
-|---|---|---|---|
-| A **Gemini API key** | yes | **yes (best for new pictures)** | yes |
-| An **OpenAI API key** | yes | yes | **yes (best for changes)** |
-| An **Anthropic (Claude) API key** | yes | no | no |
-| A **ChatGPT plan** + [Codex CLI](https://developers.openai.com/codex/cli) | yes | yes | yes |
-| A **Claude plan** + [Claude Code](https://code.claude.com) | yes | copy into an app | copy into an app |
-| A **Google account** + [Gemini CLI](https://github.com/google-gemini/gemini-cli) | yes | copy into an app | copy into an app |
-| Nothing set up | uses your words as typed | copy into an app | copy into an app |
+| Pick one | What to do |
+|---|---|
+| **Gemini API key** (recommended) | Get a key at [Google AI Studio](https://aistudio.google.com/apikey) and turn on billing (the free tier can't make pictures). |
+| **OpenAI API key** | Get a key at [platform.openai.com](https://platform.openai.com/api-keys). It may ask you to verify your organization for images. |
+| **ChatGPT plan** (Plus or higher), no key | Install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`. Pictures count toward your Codex limits. |
 
-"Copy into an app" means the studio gives you the finished prompt and the pictures to attach, and you paste them into
-the ChatGPT or Gemini app on your own plan. Then bring the picture back into the studio to keep working on it.
+Optional extras:
+- **Both a Gemini and an OpenAI key** gives the best results: Gemini makes new pictures (livelier), and GPT makes
+  changes (it keeps the rest of the picture closest). The studio picks this on its own when both keys are there.
+- **A Claude key, Claude Code (Claude plan) or Gemini CLI (Google account)** can plan the shot, but they can't draw.
+  With only one of these, the studio gives you a prompt and pictures to paste into the ChatGPT or Gemini app, and you
+  bring the result back in.
 
-Good to know:
-- **Gemini API:** making pictures needs billing turned on in [Google AI Studio](https://aistudio.google.com/apikey).
-  The free tier doesn't include image models.
-- **OpenAI API:** create a key at [platform.openai.com](https://platform.openai.com/api-keys). Image models may ask you
-  to verify your organization first.
-- **Claude API:** create a key in the [Claude Console](https://platform.claude.com). Claude plans the shot and reads
-  your changes; it doesn't draw.
-- **Codex on a ChatGPT plan** can draw with its built-in image tool. It needs a paid plan, counts toward your Codex
-  limits (pictures use them up several times faster than chat), and picks the picture size itself (the studio crops
-  to 16:9).
-- **Claude Code and Gemini CLI** are run as you would run them yourself, signed in with your own account. The studio
-  never reads or stores your sign-in.
-
-Each picture costs a few cents on the APIs. Check each provider's pricing page for current prices.
+Claude Code and Gemini CLI are run exactly as you would run them yourself, signed in with your own account; the studio
+never reads or stores your sign-in. Each picture costs a few cents on the APIs (see each provider's pricing page).
 
 ## Start
 
@@ -117,12 +98,19 @@ npm run thumb -- setup
 Run `npm run thumb -- help` for every option (styles, icons, your own pictures, marked areas, swaps, choosing the
 planner and image maker).
 
-## Styles and your own references
+## Use your own pictures as style examples
 
-`refs/` holds the style examples: 40 finished thumbnails made with this studio's pipeline, sorted by style, with
-`refs/manifest.json` describing each one. Three are attached to every new picture. Adding your own pictures in a style
-makes new pictures look more like them: see [refs/README.md](refs/README.md). Use pictures you made or have the rights
-to.
+New pictures copy the look of the examples in `refs/`. To make them look like your own thumbnails:
+
+1. Pick at least 3 of your best thumbnails that share one look (PNG, JPG or WebP). Use only pictures you made or have
+   the rights to, and nothing that isn't safe for 13-year-olds.
+2. Put them in the folder for that style: `refs/cartoon`, `refs/dramatic`, `refs/anime-3d`, `refs/anime-art` or
+   `refs/cute`.
+3. Restart the studio (`npm start`). That's it.
+
+To use **only** your pictures in a style, delete the example pictures that came in that folder. A file name that says
+what the picture shows (`running-from-a-wave.jpg`) helps the planner pick the best match. More options (layouts,
+flags) are in [refs/README.md](refs/README.md).
 
 ## Settings
 
