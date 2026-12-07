@@ -100,17 +100,19 @@ planner and image maker).
 
 ## Use your own pictures as style examples
 
-New pictures copy the look of the examples in `refs/`. To make them look like your own thumbnails:
+New pictures copy the look of the example thumbnails. To make them look like your own game's thumbnails:
 
-1. Pick at least 3 of your best thumbnails that share one look (PNG, JPG or WebP). Use only pictures you made or have
-   the rights to, and nothing that isn't safe for 13-year-olds.
-2. Put them in the folder for that style: `refs/cartoon`, `refs/dramatic`, `refs/anime-3d`, `refs/anime-art` or
-   `refs/cute`.
-3. Restart the studio (`npm start`). That's it.
+1. Pick at least 3 of your best thumbnails that share one look (5 to 10 is better). PNG, JPG or WebP. Only pictures
+   you made or have the rights to, and nothing that isn't safe for 13-year-olds.
+2. Put them in `my-refs/` in a folder named after the style closest to them: `my-refs/cartoon`, `my-refs/dramatic`,
+   `my-refs/anime-3d`, `my-refs/anime-art` or `my-refs/cute`.
+3. Restart the studio (`npm start`) and pick that style.
 
-To use **only** your pictures in a style, delete the example pictures that came in that folder. A file name that says
-what the picture shows (`running-from-a-wave.jpg`) helps the planner pick the best match. More options (layouts,
-flags) are in [refs/README.md](refs/README.md).
+Your pictures then replace the built-in examples for that style, and new pictures copy their look (drawing style,
+colours, effects, faces). `my-refs/` is ignored by Git, so your pictures stay on your computer. Name files after what
+they show (`punching-a-giant-curse.png`): the planner reads the names when it picks examples.
+
+To change the built-in examples themselves, see [refs/README.md](refs/README.md).
 
 ## Settings
 

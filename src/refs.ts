@@ -7,8 +7,11 @@ import { fileURLToPath } from "node:url";
 import type { LayoutId, StyleId } from "./styles.ts";
 
 export const REFS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "refs");
+/** Your own style examples: my-refs/<style>/. Git ignores this folder, so your pictures are never committed or shared.
+ *  When a style has pictures here, they replace the examples that came with the studio for that style. */
+export const MY_REFS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "my-refs");
 
-export type RefImage = { file: string; style: string; layout: string; flags: string[]; group?: string; idea?: string };
+export type RefImage = { file: string; style: string; layout: string; flags: string[]; group?: string; idea?: string; own?: boolean };
 export type Manifest = { images: RefImage[] };
 
 /** Style examples per picture. Each one costs input tokens, and more than three adds little. */
@@ -19,22 +22,26 @@ const PICTURE_FILE = /\.(jpe?g|png|webp)$/i;
 
 /** The style examples: every entry in manifest.json whose file is there, plus any picture dropped into a style folder
  *  without an entry (it is used like the others; its idea is read from its file name). Deleting a file removes it. */
-export function loadManifest(dir = REFS_DIR): Manifest {
+export function loadManifest(dir = REFS_DIR, mine = MY_REFS_DIR): Manifest {
   const file = path.join(dir, "manifest.json");
   const raw = (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}) as Partial<Manifest>;
   const listed = (raw.images || []).filter((i) => i && typeof i.file === "string" && existsSync(path.join(dir, i.file)));
   const known = new Set(listed.map((i) => i.file));
-  const dropped: RefImage[] = STYLE_FOLDERS.flatMap((style) => {
-    const folder = path.join(dir, style);
+  const scan = (base: string, own: boolean): RefImage[] => STYLE_FOLDERS.flatMap((style) => {
+    const folder = path.join(base, style);
     if (!existsSync(folder)) return [];
     return readdirSync(folder).filter((f) => PICTURE_FILE.test(f) && !known.has(`${style}/${f}`)).map((f) => ({
-      file: `${style}/${f}`, style, layout: "any",
+      // Paths are relative to refs/, so your own pictures read as ../my-refs/<style>/<file>.
+      file: path.relative(dir, path.join(folder, f)).split(path.sep).join("/"), style, layout: "any", ...(own ? { own: true } : {}),
       // In Bright cartoon, examples come from the "house" set: a dropped picture joins it.
       flags: style === "cartoon" ? ["house"] : [],
       idea: f.replace(PICTURE_FILE, "").replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ").trim(),
     }));
   });
-  return { images: [...listed, ...dropped].map((i) => ({ ...i, flags: Array.isArray(i.flags) ? i.flags : [] })) };
+  const dropped = scan(dir, false);
+  const own = scan(mine, true);
+  const replaced = new Set(own.map((i) => i.style));
+  return { images: [...[...listed, ...dropped].filter((i) => !replaced.has(i.style)), ...own].map((i) => ({ ...i, flags: Array.isArray(i.flags) ? i.flags : [] })) };
 }
 
 // A game logo or a known character in an example: the model may copy it, so these are used only when a style has

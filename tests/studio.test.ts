@@ -137,9 +137,23 @@ test("a picture dropped into a style folder is used without editing the manifest
   mkdirSync(path.join(dir, "cartoon"));
   writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ images: [{ file: "cartoon/gone.jpg", style: "cartoon", layout: "chase", flags: [] }] }));
   copyFileSync(path.join(REFS_DIR, "cartoon/01-escape-lava-flood.jpg"), path.join(dir, "cartoon", "03-running-from-a-wave.jpg"));
-  const m = loadManifest(dir);
+  const m = loadManifest(dir, path.join(dir, "none"));
   assert.equal(m.images.length, 1);
   assert.deepEqual([m.images[0].file, m.images[0].idea, m.images[0].flags], ["cartoon/03-running-from-a-wave.jpg", "running from a wave", ["house"]]);
+});
+
+test("pictures in my-refs replace that style's examples", async () => {
+  const { mkdtempSync, mkdirSync, copyFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const mine = mkdtempSync(path.join(tmpdir(), "mine-"));
+  mkdirSync(path.join(mine, "anime-3d"));
+  copyFileSync(path.join(REFS_DIR, "cartoon/01-escape-lava-flood.jpg"), path.join(mine, "anime-3d", "my-punch.jpg"));
+  const m = loadManifest(REFS_DIR, mine);
+  const anime = m.images.filter((i) => i.style === "anime-3d");
+  assert.equal(anime.length, 1);
+  assert.equal(anime[0].own, true);
+  assert.ok(existsSync(path.join(REFS_DIR, anime[0].file)));
+  assert.ok(m.images.some((i) => i.style === "cartoon" && !i.own));
 });
 
 test("JSON answers are read even when wrapped", () => {
