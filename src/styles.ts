@@ -9,7 +9,7 @@
 import { IMAGE_SAFETY_RULES } from "./safety.ts";
 import { cleanOverlay, noOverlay, overlayTokens } from "./text.ts";
 
-export type StyleId = "cartoon" | "dramatic" | "anime-3d" | "anime-art" | "cute";
+export type StyleId = "cartoon" | "dramatic" | "anime-3d" | "anime-art" | "anime-cartoon" | "cute";
 export type Kind = "thumbnail" | "icon";
 
 export type StylePack = {
@@ -231,6 +231,25 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
     title: "Ornate, glossy logo-style lettering with a bevel and glow.",
     avoid: "A 3D plastic look, flat colours, copying existing anime characters or game logos.",
     layouts: ["versus", "hero-left", "center-object"],
+  },
+  // Drawn anime-cartoon: the Roblox world and the bacon-hair hero of the house style, drawn like anime key frames,
+  // with powers glowing round the hero and a giant monster behind him. For anime power and simulator games.
+  "anime-cartoon": {
+    id: "anime-cartoon",
+    label: "Anime cartoon",
+    summary: "Bright, drawn anime-cartoon Roblox thumbnails: the bacon-hair hero with a big expressive anime face and glowing powers, a giant monster looming behind him, on a sunny Roblox baseplate.",
+    render: "A clean drawn digital illustration, not a 3D render: bold dark outlines, cel shading with soft gradients, blocky Roblox avatars with anime faces, glossy glowing energy effects.",
+    lighting: "Bright daylight outdoors; the powers cast strong coloured light (red, purple, electric blue) on the hero and what is near them.",
+    camera: "Close and dynamic: the hero big in the foreground (often his face and a glowing fist close to the camera), a huge creature towering behind or beside him.",
+    palette: "Cyan sky with soft white clouds over a grey studded baseplate (grey, not green); saturated red, purple and electric-blue energy; warm peach skin.",
+    characters: "The bacon-hair boy (swoopy brown hair, black jacket, blue t-shirt) with an anime face, and original sorcerers, curses and monsters. Never a recognisable character from an existing anime, and never their exact signature looks (a famous hairstyle, mask, blindfold or face markings).",
+    background: "Mostly the plain Roblox world: cyan sky, soft clouds, a grey studded baseplate stretching away. For a close-up, a burst of dark energy or a split with a coloured slash.",
+    faces: "Anime faces drawn on the Roblox head: big expressive eyes with pupils and highlights, bold brows, an open shouting mouth with teeth, a confident smirk or a wide shocked stare. Warm peach skin, never grey or plastic white.",
+    bodies: `Roblox avatar bodies, drawn: ${ROBLOX_HEAD} under the hair, a rectangular torso, ${ROBLOX_LIMBS}, and the hands from the HANDS rule.`,
+    title: "Chunky white or yellow letters with a thick black outline and a drop shadow.",
+    avoid: "A 3D plastic render, realistic people, dull or murky colours, gore, copying existing anime characters or their signature looks.",
+    layouts: ["hero-left", "reaction", "center-object", "versus", "pov"],
+    look: "A drawn anime-cartoon illustration as in the examples: bold outlines, cel shading, a bright cyan sky over a grey (not green) studded baseplate, vivid glowing energy round the hero's fists or body, anime faces on blocky Roblox heads.",
   },
   cute: {
     id: "cute",

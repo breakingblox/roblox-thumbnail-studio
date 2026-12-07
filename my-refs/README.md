@@ -3,7 +3,7 @@
 Put your own thumbnails here, in a folder named after the style:
 
 ```
-my-refs/cartoon/     my-refs/dramatic/     my-refs/anime-3d/     my-refs/anime-art/     my-refs/cute/
+my-refs/cartoon/   my-refs/dramatic/   my-refs/anime-3d/   my-refs/anime-art/   my-refs/anime-cartoon/   my-refs/cute/
 ```
 
 When a style has pictures here, the studio uses only yours for that style (the examples in `refs/` are skipped), and

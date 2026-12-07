@@ -17,7 +17,7 @@ export type Manifest = { images: RefImage[] };
 /** Style examples per picture. Each one costs input tokens, and more than three adds little. */
 export const STYLE_REF_COUNT = 3;
 
-const STYLE_FOLDERS = ["cartoon", "dramatic", "anime-3d", "anime-art", "cute"];
+const STYLE_FOLDERS = ["cartoon", "dramatic", "anime-3d", "anime-art", "anime-cartoon", "cute"];
 const PICTURE_FILE = /\.(jpe?g|png|webp)$/i;
 
 /** The style examples: every entry in manifest.json whose file is there, plus any picture dropped into a style folder
