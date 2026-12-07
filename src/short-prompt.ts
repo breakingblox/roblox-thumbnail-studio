@@ -4,7 +4,7 @@
 // shrink him. So: the idea, the planned scene in a few lines, what each attached picture is, the house rules, a few
 // guard lines, and the content rules.
 import { IMAGE_SAFETY_RULES } from "./safety.ts";
-import { FACES, GROUND_RULE, INSIDE_RULE, INSIDE_VEHICLE, LAYOUTS, NAMED_THINGS, NO_LOGOS, RIDE_RULE, RIDING, SKIN_RULE, STRUCTURE_RULE, STYLE_FIXED_RULE, playerPictureLines, type Kind, type ShotBrief, type StylePack } from "./styles.ts";
+import { FACES, FACE_DECAL_RULE, GROUND_RULE, INSIDE_RULE, INSIDE_VEHICLE, LAYOUTS, NAMED_THINGS, NO_LOGOS, RIDE_RULE, RIDING, SKIN_RULE, STRUCTURE_RULE, STYLE_FIXED_RULE, playerPictureLines, type Kind, type ShotBrief, type StylePack } from "./styles.ts";
 import { noOverlay } from "./text.ts";
 
 const sentence = (s: string) => noOverlay(s).replace(/[.\s]+$/, "");
@@ -100,12 +100,12 @@ function rules(kind: Kind, pack: StylePack, brief: ShotBrief | null): string[] {
     if (hero) lines.push(HERO_RULE);
     lines.push(stagingLine(kind, brief));
     if (kind !== "icon") lines.push(cameraLine(brief));
-    lines.push(SKY_RULE, GROUND_COLOUR_RULE, EFFECTS_RULE, `FACES: ${pack.faces}`);
+    lines.push(SKY_RULE, GROUND_COLOUR_RULE, EFFECTS_RULE, `FACES: ${pack.faces}`, FACE_DECAL_RULE);
     if (pack.bodies) lines.push(`BODIES: ${pack.bodies}`, PLAIN_HANDS_RULE);
     lines.push(SKIN_RULE, STRUCTURE_RULE, CONTACT_RULE, CAST_ONLY, HURT, `${HOUSE_CLEAN_RULE}${bottom}`, REAL_COLOURS_RULE, CONTRAST_RULE, NO_TEXT, NO_LOGOS);
     return lines;
   }
-  const lines = [pack.look ? `LOOK, as in the style pictures: ${pack.look}` : `LOOK: ${pack.summary} ${pack.render}`, stagingLine(kind, brief), `FACES: ${pack.faces}`];
+  const lines = [pack.look ? `LOOK, as in the style pictures: ${pack.look}` : `LOOK: ${pack.summary} ${pack.render}`, stagingLine(kind, brief), `FACES: ${pack.faces}`, ...(pack.decalFaces ? [FACE_DECAL_RULE] : [])];
   if (pack.bodies) lines.push(`BODIES: ${pack.bodies}`, ...(pack.decalFaces ? [PLAIN_HANDS_RULE] : []));
   lines.push(SKIN_RULE, GROUND_RULE, STRUCTURE_RULE, CAST_ONLY, HURT);
   lines.push(`KEEP IT CLEAN: big readable shapes, and effects only for action (a swoosh, a few flying bits), no bursts or floating icons. Avoid: ${pack.avoid}${bottom}`);

@@ -136,6 +136,9 @@ export const HANDS_SHAPE_TEXT = HANDS_SHAPE;
 /** When the cast is the idea's own characters (no starter avatar): only they are drawn, never the examples' hero. */
 export const ONLY_CAST_RULE = "ONLY THESE CHARACTERS: the Roblox characters in the picture are exactly the ones SCENE and CAST name. Never add the bacon-hair boy, the red-haired girl, a noob or any other player from the style examples.";
 /** Face decals are a Roblox avatar's face, not every face: animals and creatures keep their own cartoon faces. */
+/** The decal stays a flat, undistorted print on a tilted or turned head. A web-swinging hero tilted on a rope came out
+ *  with the smug grin slid and stretched across his face: eyes uneven, the grin running diagonally, stray creases. */
+export const FACE_DECAL_RULE = "FACE PRINT: a face decal is printed flat on the front of the head and turns and tilts with it as one piece: both eyes level with each other and the same size, the mouth centred under them, its lines clean, never stretched, skewed, warped, melted or slid toward one side, and no extra creases or lines, however the head is tilted or turned. The head keeps its rounded-block shape.";
 export const CREATURE_FACES_RULE = "ANIMALS AND CREATURES: face decals are only for Roblox avatars. Animals, dinosaurs, pets and non-humanoid monsters keep their own cartoon faces as in the examples: sculpted eyes with pupils, their own snout or jaws, never drawn decal brows or mouths.";
 
 // Ground. Image models are weak at regular patterns: studs come out in mixed sizes, in broken perspective, and
@@ -547,7 +550,7 @@ export function imagePrompt(kind: Kind, pack: StylePack, request: string, brief:
     lines.push(`SCENE: ${noOverlay(deGesture(brief.subject))}, ${noOverlay(deGesture(brief.action))}. Expression: ${deGesture(expression)}. Setting: ${noOverlay(brief.setting)}.${brief.read ? ` It must read at a glance as: ${noOverlay(brief.read)}.` : ""}`);
     if (a.style.length) lines.push(`FACES: ${pack.faces}`);
     if (pack.decalFaces && brief.cast?.some((c) => !c.ref && c.face !== "none" && c.face !== "smug-grin")) lines.push("FACE CHOICE: each Roblox character in CAST wears exactly the face CAST names, drawn the way the examples draw faces. It wins over the usual smug grin: only that face's eyes, brows and mouth, both eyes matching, nothing from any other face.");
-    if (pack.decalFaces) lines.push(CREATURE_FACES_RULE);
+    if (pack.decalFaces) lines.push(FACE_DECAL_RULE, CREATURE_FACES_RULE);
     const noob = !!brief.cast?.some((c) => !c.ref && isNoob(c));
     if (a.style.length && pack.bodies) lines.push(`BODIES: ${pack.bodies}${noob ? NOOB_BODY_RULE : ""}`);
     lines.push(SKIN_RULE);
@@ -571,7 +574,7 @@ export function imagePrompt(kind: Kind, pack: StylePack, request: string, brief:
     // No plan: the player's own words, as typed. Their art direction must not set the style.
     lines.push(`SCENE: ${noOverlay(request)}`);
     if (a.style.length) lines.push(STYLE_FIXED_RULE, `FACES: ${pack.faces}`);
-    if (pack.decalFaces) lines.push(CREATURE_FACES_RULE);
+    if (pack.decalFaces) lines.push(FACE_DECAL_RULE, CREATURE_FACES_RULE);
     if (a.style.length && pack.bodies) lines.push(`BODIES: ${pack.bodies}`);
     lines.push(SKIN_RULE, handsRule(a.player, GLOVES.test(request), false, sheets.length > 0), GROUND_RULE, STRUCTURE_RULE);
     lines.push(`COMPOSITION: one clear subject, big and close, ${kind === "icon" ? "filling the square" : "with room around it for the scene"}; arrange it the way the request describes.`);
