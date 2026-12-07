@@ -1,7 +1,7 @@
 // Style examples: finished thumbnails in refs/, sorted by style (refs/manifest.json lists them). For each new
 // picture the planner picks the examples most similar to the shot, and they are attached to the image call so the
 // model copies the look, not just the words. Add your own: see refs/README.md.
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { LayoutId, StyleId } from "./styles.ts";
@@ -14,12 +14,27 @@ export type Manifest = { images: RefImage[] };
 /** Style examples per picture. Each one costs input tokens, and more than three adds little. */
 export const STYLE_REF_COUNT = 3;
 
+const STYLE_FOLDERS = ["cartoon", "dramatic", "anime-3d", "anime-art", "cute"];
+const PICTURE_FILE = /\.(jpe?g|png|webp)$/i;
+
+/** The style examples: every entry in manifest.json whose file is there, plus any picture dropped into a style folder
+ *  without an entry (it is used like the others; its idea is read from its file name). Deleting a file removes it. */
 export function loadManifest(dir = REFS_DIR): Manifest {
   const file = path.join(dir, "manifest.json");
-  if (!existsSync(file)) return { images: [] };
-  const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<Manifest>;
-  const images = (raw.images || []).filter((i) => i && typeof i.file === "string" && existsSync(path.join(dir, i.file)));
-  return { images: images.map((i) => ({ ...i, flags: Array.isArray(i.flags) ? i.flags : [] })) };
+  const raw = (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}) as Partial<Manifest>;
+  const listed = (raw.images || []).filter((i) => i && typeof i.file === "string" && existsSync(path.join(dir, i.file)));
+  const known = new Set(listed.map((i) => i.file));
+  const dropped: RefImage[] = STYLE_FOLDERS.flatMap((style) => {
+    const folder = path.join(dir, style);
+    if (!existsSync(folder)) return [];
+    return readdirSync(folder).filter((f) => PICTURE_FILE.test(f) && !known.has(`${style}/${f}`)).map((f) => ({
+      file: `${style}/${f}`, style, layout: "any",
+      // In Bright cartoon, examples come from the "house" set: a dropped picture joins it.
+      flags: style === "cartoon" ? ["house"] : [],
+      idea: f.replace(PICTURE_FILE, "").replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ").trim(),
+    }));
+  });
+  return { images: [...listed, ...dropped].map((i) => ({ ...i, flags: Array.isArray(i.flags) ? i.flags : [] })) };
 }
 
 // A game logo or a known character in an example: the model may copy it, so these are used only when a style has

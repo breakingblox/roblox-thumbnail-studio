@@ -7,6 +7,9 @@
 import { BRIEF_FIELDS, FACES, FACE_IDS, LAYOUTS, MAX_CAST, MAX_MUST_SHOW, REF_KINDS, figureOf, validBrief, type Kind, type ShotBrief, type StylePack } from "./styles.ts";
 import type { RefImage } from "./refs.ts";
 
+/** The face decals a style may use. */
+export const facesOf = (pack: StylePack) => FACES.filter((f) => !pack.faceIds || pack.faceIds.includes(f.id));
+
 /** How long an idea is before its spelled-out details are listed for the image model (ShotBrief.must_show). */
 export const MUST_SHOW_FROM = 240;
 
@@ -64,15 +67,18 @@ ${kind === "icon" ? "- This is an ICON: one subject (one character, or one chara
 - title: the exact words ONLY if the player asked for text on the picture (words in quotes, or "title", "called", "text", "saying"); otherwise "". A game name at the start of the idea is context for the shot, not a request for a title. Never invent a title. It is not drawn into the image, and the shot leaves room for it.
 - must_show: [] for a short idea (a line or two). For a long one, up to ${MAX_MUST_SHOW} details the player spelled out that the picture must show and that no other field already carries, each one short, concrete and visual (under 12 words). Only things to see: never text, numbers, feelings, camera or style words, never something another field already says, and never anything the player did not ask for.
 - avatars: which Roblox starter avatars appear: "boy" (bacon-hair boy: brown hair, black jacket, blue t-shirt), "girl" (red hair in a bun, denim jacket), "both", or "none". Use them for the generic player, "noob", "you" or a pair of players, unless the player described their own characters. An idea that names no character at all (only a place, a thing, a creature, an enemy or a game: "goblin attack", "a giant dragon", "volcano eruption", "mining simulator") still has the player in it: the bacon-hair boy is the hero, doing the idea at its most exciting moment, avatars "boy", first in cast as "bacon-hair boy". The only shots without him are first person (the player is not seen) and an icon of a single object. A group or a job the idea names is a character too ("knights vs a dragon", "troops", "cops", "pirates", "a chef cooking"): then there is no bacon-hair boy, not even dressed as one of them or leading them, unless the idea makes the player one ("be a knight", "you and your troops"). Only the characters the idea asks for are in the shot: when it says who they are and never names a player, you, a noob or a starter avatar, those characters are the whole cast: avatars "none", and never a bacon-hair boy, a red-haired girl, a noob or anyone else added beside them, however much this style's examples show the bacon-hair boy.
-- cast: every Roblox avatar character the picture shows, main character first, at most ${MAX_CAST}: the starter avatars, other players, people doing a job, real people turned into avatars, zombies. Animals, pets, dinosaurs, monsters and creatures that are not Roblox avatars are never cast, however big their part; in first person the player is not seen, so is not cast. A second character the main one acts on or with is always cast, even when the idea only implies them, with a short look in who ("a noob in a yellow shirt with a pistol"). who: how subject or action names them ("bacon-hair boy", "the nurse", "the hurt player"). avatar: true only for a character with a Roblox avatar body and head; false for anything else. ref: the number of the player's picture this character comes from, or 0 (they then keep that picture's look: give them build "male" and face "none"). Only a picture you list as "character" in references gives a character. When the idea asks for different or varied characters, each cast member other than the main one has their own look in who, never copies of the bacon-hair boy. build: "male" (the bacon-hair boy's body) or "female" (the red-haired girl's slimmer body); the boy is always "male" and the girl "female". face: ${pack.decalFaces ? `a face decal from this list. The bacon-hair boy wears "smug-grin" in every shot: it is the house face, and he grins even in danger, unless the player's own words ask for another feeling ("scared", "crying", "angry"). Everyone else wears the face that shows their feeling in this moment. Read that feeling from what they are facing: a threat, a monster, a chase, pain, or something eerie or unknown leaves them afraid or stunned, so "scared", "shocked", "crying" or "nervous" (or "determined" or "angry" when the idea has them fighting back), never a smiling face. The smiling faces ("smile", "happy", "laughing", "excited", "amazed", "silly", "wink") are for a prize, a win, fun or a friend; "amazed" is a big grin, so it is for a good surprise only. Characters reacting to the same thing share the feeling.${pack.fear ? " This style is horror and survival: whoever faces the monster, the dark or the unknown is afraid, unless the player's own words say they are happy, brave or safe." : ""}
-${FACES.map((f) => `  - ${f.id}: ${f.look}`).join("\n")}` : '"none" (this style draws its own faces).'}
+- cast: every Roblox avatar character the picture shows, main character first, at most ${MAX_CAST}: the starter avatars, other players, people doing a job, real people turned into avatars, zombies. Animals, pets, dinosaurs, monsters and creatures that are not Roblox avatars are never cast, however big their part; in first person the player is not seen, so is not cast. A second character the main one acts on or with is always cast, even when the idea only implies them, with a short look in who ("a noob in a yellow shirt with a pistol"). who: how subject or action names them ("bacon-hair boy", "the nurse", "the hurt player"). avatar: true only for a character with a Roblox avatar body and head; false for anything else. ref: the number of the player's picture this character comes from, or 0 (they then keep that picture's look: give them build "male" and face "none"). Only a picture you list as "character" in references gives a character. When the idea asks for different or varied characters, each cast member other than the main one has their own look in who, never copies of the bacon-hair boy. build: "male" (the bacon-hair boy's body) or "female" (the red-haired girl's slimmer body); the boy is always "male" and the girl "female". face: ${pack.decalFaces ? `a face decal from this list. ${pack.fear
+    ? `This style is horror and survival, shown like a still from a horror film: faces are restrained, never cartoon fright. Whoever faces the monster, the dark or the unknown wears "tense" (wide watchful eyes, pinched brows, a tight mouth); "shocked" only for the instant something jumps out; "determined" or "angry" when they fight back. The bacon-hair boy follows the same rule here, not his usual grin. A smile or smirk only when the player's own words say they are happy, brave or safe.`
+    : `The bacon-hair boy wears "smug-grin" in every shot: it is the house face, and he grins even in danger, unless the player's own words ask for another feeling ("scared", "crying", "angry"). Everyone else wears the face that shows their feeling in this moment. Read that feeling from what they are facing: a threat, a monster, a chase, pain, or something eerie or unknown leaves them afraid or stunned, so "scared", "shocked", "crying" or "nervous" (or "determined" or "angry" when the idea has them fighting back), never a smiling face. The smiling faces ("smile", "happy", "laughing", "excited", "amazed", "silly", "wink") are for a prize, a win, fun or a friend; "amazed" is a big grin, so it is for a good surprise only.`} Characters reacting to the same thing share the feeling.
+${facesOf(pack).map((f) => `  - ${f.id}: ${f.look}`).join("\n")}` : '"none" (this style draws its own faces).'}
 - examples: the reference thumbnails the image model will copy the art style from. Pick the ${Math.min(3, candidates.length)} from the list below most similar to your shot in setting, subject and composition (examples marked "indoors" for a shot set inside, a chase for a chase; the layout is in brackets, so pick [pov] examples for a first-person shot). Use the exact names, without the brackets.
 ${candidates.length ? candidates.map((c) => `  - ${c.file} [${c.layout}]${c.flags.includes("indoors") ? " (indoors)" : ""}${c.idea ? `: ${c.idea}` : ""}${c.flags.includes("logo") || c.flags.includes("licensed-character") ? " (has a game logo or known character: only if nothing else fits)" : ""}`).join("\n") : "  (none available: answer [])"}
 ${refs ? `- The player attached ${refs} reference picture${refs > 1 ? "s" : ""}, shown after the idea (picture 1 first); the image model sees them too. In references, list each one in order: what it is (character, vehicle, object, place, or style for a picture that only sets a look) and a few words that describe it (colours and key features). Then USE every one in the shot: a character picture is that character, drawn as in the picture (in cast, set ref to its picture number; in subject and action name it as the picture shows it, e.g. "the zombie noob from picture 3"); a vehicle picture is a vehicle in the shot, and when the idea is a race or a drive the characters ride or drive those vehicles; an object picture is that object in the shot; a place picture is the setting. Leave a picture out only when the idea clearly excludes it.` : "- references: [] (the player attached no pictures)."}`;
 }
 
 /** The JSON schema of the planner's answer. Strict: every object closes with additionalProperties false. */
-export function briefSchema(candidates: RefImage[]) {
+export function briefSchema(candidates: RefImage[], pack?: StylePack) {
+  const faces = pack ? facesOf(pack).map((f) => f.id) : FACE_IDS;
   return {
     type: "object", additionalProperties: false,
     required: ["famous", "idea", "composition", ...BRIEF_FIELDS, "overlay", "must_show", "examples", "cast", "references", "read"],
@@ -82,7 +88,7 @@ export function briefSchema(candidates: RefImage[]) {
       idea: { type: "string" },
       composition: { type: "string" },
       examples: { type: "array", items: { type: "string", enum: candidates.length ? candidates.map((c) => c.file) : ["none"] } },
-      cast: { type: "array", items: { type: "object", additionalProperties: false, required: ["who", "avatar", "ref", "build", "face"], properties: { who: { type: "string" }, avatar: { type: "boolean" }, ref: { type: "integer" }, build: { type: "string", enum: ["male", "female"] }, face: { type: "string", enum: [...FACE_IDS, "none"] } } } },
+      cast: { type: "array", items: { type: "object", additionalProperties: false, required: ["who", "avatar", "ref", "build", "face"], properties: { who: { type: "string" }, avatar: { type: "boolean" }, ref: { type: "integer" }, build: { type: "string", enum: ["male", "female"] }, face: { type: "string", enum: [...faces, "none"] } } } },
       read: { type: "string" },
       references: { type: "array", items: { type: "object", additionalProperties: false, required: ["what", "describe"], properties: { what: { type: "string", enum: REF_KINDS }, describe: { type: "string" } } } },
       subject: { type: "string" }, action: { type: "string" }, emotion: { type: "string" }, setting: { type: "string" },
@@ -100,12 +106,21 @@ export function askedSunglassesOnly(brief: ShotBrief, request: string): ShotBrie
   for (const c of brief.cast || []) if (c.face === "cool" && !/sunglass|shades|glasses|\bcool\b/i.test(`${request} ${brief.subject}`)) c.face = "smug-grin";
   return brief;
 }
-const SMILING = ["smile", "happy", "laughing", "excited", "amazed", "silly", "wink"];
-/** In a horror style nobody smiles at the monster unless the player said so. The bacon-hair boy's smug grin stays. */
-export function fearFaces(brief: ShotBrief, request: string, pack: StylePack): ShotBrief {
-  if (/happy|smil|laugh|grin|excited|amazed|celebrat|cheer|fun\b|party|brave|safe|friend|win\b|won\b|wins\b/i.test(request)) return brief;
-  if (!pack.fear) return brief;
-  for (const c of brief.cast || []) if (SMILING.includes(c.face)) c.face = c.face === "amazed" ? "shocked" : "scared";
+const HAPPY_WORDS = /happy|smil|laugh|grin|excited|amazed|celebrat|cheer|fun\b|party|brave|safe|friend|win\b|won\b|wins\b/i;
+/** A style with its own faces (Dark and dramatic) never wears another: a face outside its list becomes "tense" (in a
+ *  horror style, whoever faces the monster is on edge), or "smile" when the player's own words ask for a happy, brave
+ *  or safe moment. */
+export function styleFaces(brief: ShotBrief, request: string, pack: StylePack): ShotBrief {
+  if (!pack.faceIds) return brief;
+  const happy = HAPPY_WORDS.test(request);
+  for (const c of brief.cast || []) {
+    if (c.face === "none" || pack.faceIds.includes(c.face)) {
+      // A smile in horror only when the player asked for a happy moment.
+      if (pack.fear && !happy && (c.face === "smile" || c.face === "smirk")) c.face = "tense";
+      continue;
+    }
+    c.face = happy && pack.faceIds.includes("smile") ? "smile" : pack.faceIds.includes("tense") ? "tense" : pack.faceIds[0];
+  }
   return brief;
 }
 const COLOUR_WORDS = "red|orange|yellow|green|blue|purple|pink|black|white|grey|gray|gold|golden|silver|brown|cyan|rainbow";
@@ -198,7 +213,7 @@ export function finishBrief(raw: unknown, request: string, pack: StylePack, pict
   askedSunglassesOnly(brief, request);
   keepAskedColours(brief, request);
   noAddedGlow(brief, request, pack);
-  fearFaces(brief, request, pack);
+  styleFaces(brief, request, pack);
   onlyAskedCast(brief, request);
   if (request.length < MUST_SHOW_FROM) brief.must_show = [];
   brief.references = (brief.references || []).slice(0, pictures);

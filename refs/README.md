@@ -16,16 +16,18 @@ The 40 pictures here were made with this studio's own pipeline (planner, style e
 
 ## Adding your own
 
-Your own pictures make new ones look more like your game. Use only pictures you made or have the rights to, and only
-your best: one weak picture drags a style down. Never a picture that wouldn't be safe for 13-year-olds: the model
-copies what it sees.
+1. Pick at least 3 of your best thumbnails that share one look. Only pictures you made or have the rights to, and
+   nothing that isn't safe for 13-year-olds (the model copies what it sees).
+2. Drop them into the style's folder (for example `refs/cartoon/`).
+3. Restart the studio. They're used from then on.
 
-```bash
-node src/cli.ts add-ref my-thumbnail.png --style cartoon --layout chase --idea "running from a giant wave"
-```
+Delete the pictures that came in a folder to use only yours. Name files after what they show
+(`running-from-a-wave.jpg`): the planner reads the name when it picks examples.
 
-That copies the picture into the style's folder and adds it to `manifest.json`. Or do it by hand: put the file in the
-folder and add an entry:
+### Optional: describe them in manifest.json
+
+For more control, add an entry for a picture in `manifest.json` (or run
+`node src/cli.ts add-ref my-thumbnail.png --style cartoon --layout chase --idea "running from a giant wave"`):
 
 ```json
 { "file": "cartoon/17-my-thumbnail.jpg", "style": "cartoon", "layout": "chase", "flags": ["house"], "idea": "running from a giant wave" }

@@ -76,7 +76,25 @@ test("plan fixes: names out, asked colours kept, no smiling at monsters in horro
   const coloured = finishBrief(plan({ subject: "bacon-hair boy riding a bright orange dinosaur" }), "ride a green dinosaur", cartoon, 0).brief!;
   assert.match(coloured.subject, /green dinosaur/);
   const scared = finishBrief(plan({ cast: [{ who: "a noob in a tent", avatar: true, ref: 0, build: "male", face: "happy" }], subject: "a noob in a tent and a monster" }), "monster outside the tent", styleOf("dramatic"), 0).brief!;
-  assert.equal(scared.cast![0].face, "scared");
+  assert.equal(scared.cast![0].face, "tense");
+});
+
+test("horror never uses the cartoon fright faces", () => {
+  const dramatic = styleOf("dramatic");
+  const text = instructions(dramatic, "thumbnail", 0, []);
+  assert.ok(!/- scared:|- crying:|- nervous:/.test(text));
+  assert.ok(text.includes("- tense:"));
+  const schema = briefSchema([], dramatic) as any;
+  const faces: string[] = schema.properties.cast.items.properties.face.enum;
+  assert.ok(faces.includes("tense") && !faces.includes("scared") && !faces.includes("smug-grin"));
+  const cast = (face: string) => [{ who: "bacon-hair boy", avatar: true, ref: 0, build: "male", face }];
+  for (const face of ["scared", "crying", "smug-grin", "smile", "amazed"]) {
+    assert.equal(finishBrief(plan({ cast: cast(face) }), "survive the night in the woods", dramatic, 0).brief!.cast![0].face, "tense", face);
+  }
+  // A happy moment the player asked for may smile.
+  assert.equal(finishBrief(plan({ cast: cast("happy") }), "happy campers safe by the fire", dramatic, 0).brief!.cast![0].face, "smile");
+  // Other styles keep the whole list.
+  assert.equal(finishBrief(plan({ cast: cast("scared") }), "escape the lava", styleOf("cartoon"), 0).brief!.cast![0].face, "scared");
 });
 
 test("a versus of named characters never adds the bacon-hair boy", () => {
@@ -110,6 +128,18 @@ test("style examples: one per group, planner's picks first, topics only when ask
     assert.ok(!picked.some((i) => i.file === "d.jpg"));
   }
   assert.ok(styleCandidates("cartoon", manifest, "chop the tree").some((i) => i.file === "d.jpg"));
+});
+
+test("a picture dropped into a style folder is used without editing the manifest", async () => {
+  const { mkdtempSync, mkdirSync, copyFileSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(path.join(tmpdir(), "refs-"));
+  mkdirSync(path.join(dir, "cartoon"));
+  writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ images: [{ file: "cartoon/gone.jpg", style: "cartoon", layout: "chase", flags: [] }] }));
+  copyFileSync(path.join(REFS_DIR, "cartoon/01-escape-lava-flood.jpg"), path.join(dir, "cartoon", "03-running-from-a-wave.jpg"));
+  const m = loadManifest(dir);
+  assert.equal(m.images.length, 1);
+  assert.deepEqual([m.images[0].file, m.images[0].idea, m.images[0].flags], ["cartoon/03-running-from-a-wave.jpg", "running from a wave", ["house"]]);
 });
 
 test("JSON answers are read even when wrapped", () => {

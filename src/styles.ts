@@ -31,6 +31,8 @@ export type StylePack = {
   decalFaces?: boolean;
   /** A horror or survival style: its players are afraid of what they face. */
   fear?: boolean;
+  /** The only face decals this style uses (all of FACES when unset). Any other face a plan picks is swapped. */
+  faceIds?: FaceId[];
   /** How a title is drawn when the request asks for one. */
   title: string;
   avoid: string;
@@ -176,22 +178,26 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
     look: "Smooth plastic in flat colours with soft shading and a bold dark outline around every character and main object. Bright, even light. A plain background for the SCENE's setting, softly blurred: outdoors, a cyan sky with a few soft puffy clouds (at night a clear moonlit blue, still bright) over the SCENE's ground (a bright green baseplate when it names none); indoors, a bright, clean room with plain walls and floor. Behind the action only what says where it is (a prison: fence, guard tower), no filler trees or rocks. Props: big, smooth, shaped like the real thing, never built from blocks; no wood grain.",
     staging: "One hero and ONE focal object, creature or second character, both big in the frame, close and cleanly silhouetted. Everything keeps its real size next to the hero (a golf ball is golf-ball size, a car car-sized) unless the idea makes it giant (a giant football, a towering boss): it reads big by being close to the camera. A group the idea names (troops fighting a goblin, knights against a dragon) is the hero together: three or four of them, all attacking the one enemy, never a crowd and never with a player added. The bacon-hair boy wears the smug grin in every shot unless the player asks for another feeling; anyone else wears the face the moment needs (fear, pain or sadness, or a kind smile for someone caring for another: a nurse, a vet, a babysitter). The setting is where the story happens, kept plain. When that is indoors (a doctor's check-up: a hospital room; a chef: a kitchen; a teacher: a classroom; an office, a shop, a vault), it is a bright, clean room with plain walls and floor and the one or two big props that say where it is (a hospital bed and a curtain; an oven and a counter), never an indoor story moved outside onto a baseplate. When the story happens outside (a hurt player on the road with an ambulance parked behind, a race, a sport) or the idea has no place of its own, it is the plain world: cyan sky with soft clouds (moonlit blue at night) over a bright green studded baseplate (or simple grass, sand, water or a road). Either way, behind the action only the one or two things that say where it is (a prison yard: its fence and a guard tower), never filler trees, bushes, rocks or buildings (they pull the eye off the focal point), a forest, a crowd, a cluttered room or a pile of small props. A night idea stays night: moonlit blue, still bright and readable. Only an action shot gets effects: one white swoosh arc or a few speed lines and a few chunky flying bits; a calm scene (someone working, caring or posing) gets none. Outdoors, most of the sky stays empty.",
   },
+  // Horror reads as a scene from a film, not a cartoon gag: faces are restrained and lit by the scene. The catalog's
+  // "scared" decal (huge round white eyes, a big red wobbly mouth) looked pasted on in the dark and too cartoony, so
+  // this style doesn't use it.
   dramatic: {
     id: "dramatic",
     label: "Dark and dramatic",
-    summary: "Night-time Roblox horror and survival: moonlit forests, firelight, a looming cartoon monster and terrified players.",
+    summary: "Night-time Roblox horror and survival: moonlit forests, firelight, a looming cartoon monster and players on edge.",
     render: "Roblox 3D render at night: fog, glowing eyes, campfire or torch glow. Monsters are big and menacing but cartoonish (huge round eyes, long limbs).",
-    lighting: "Dark blue night with one warm light source (campfire, torch, muzzle flash) or a cold glow, plus a rim light so faces still read.",
-    camera: "The monster looms large and close; players are smaller and scared below it, or seen over the shoulder.",
+    lighting: "Dark blue night with one warm light source (campfire, torch, flashlight, muzzle flash) or a cold glow, plus a rim light so faces still read. Characters are lit by that same light: warm on the side facing the fire, cool and shadowed on the other.",
+    camera: "The monster looms large and close; players are smaller below it, tense and wary, or seen over the shoulder.",
     palette: "Deep navy and dark green, warm orange firelight, one glowing accent.",
-    characters: "Roblox avatars terrified (crying, hiding, sleeping, running) or bravely armed with axes, spears or guns.",
+    characters: "Roblox avatars on edge (hiding, backing away, holding up a light, running) or bravely armed with axes, spears or guns.",
     fear: true,
     background: "Dark forest, wooden fort walls, bear traps, tents, logs, dark interiors.",
-    faces: "Flat 2D Roblox face decals printed on the head, like the classic catalog faces: simple solid black eyes, eyebrows only when the expression needs them, and one simple drawn mouth. Expressions read through the decal (smile, smug grin, shocked open mouth, crying with streaming blue tears, angry brows). No nose, no sculpted lips or cheeks, no realistic or glossy eyes, no wrinkles, no extra sweat drops.",
+    faces: "Flat 2D Roblox face decals printed on the head, small and simple: solid black eyes, brows that carry the tension, one thin drawn mouth. Restrained expressions, like a still from a horror film: wide watchful eyes under pinched brows, a tight or barely open mouth, gritted teeth when fighting back. The face takes the scene's light like the rest of the head (firelight on one side, cool shadow on the other), never a flat bright white. Never the cartoon scared face: no huge round white eyes, no big open red mouth, no tears, sweat drops or gaping. No nose, no sculpted lips or cheeks, no realistic or glossy eyes.",
     bodies: ROBLOX_BODIES,
     decalFaces: true,
+    faceIds: ["tense", "determined", "angry", "shocked", "smirk", "smile"],
     title: "Bold white letters with a red accent and a dark outline.",
-    avoid: "Bright daylight, cheerful blue sky, so little light that faces can't be read.",
+    avoid: "Bright daylight, cheerful blue sky, so little light that faces can't be read, cartoon fright faces (huge round eyes, big open red mouths, tears, sweat drops).",
     layouts: ["reaction", "center-object", "hero-left", "chase", "pov"],
   },
   "anime-3d": {
@@ -282,6 +288,7 @@ export const FACES = [
   { id: "evil", look: "evil grin: pointed eyes, fanged grin" },
   { id: "sneaky", look: "sneaky: confident brows, sly smile" },
   { id: "determined", look: "determined: firm brows, gritted teeth" },
+  { id: "tense", look: "tense: wide watchful eyes under worried, pinched brows, a small tight mouth barely open; restrained, never cartoonish" },
   { id: "smirk", look: "calm smirk: detailed calm eyes, one-sided smirk" },
   { id: "wink", look: "wink: one eye winking, tongue out" },
   { id: "silly", look: "silly: dot eyes, smile with the tongue out" },

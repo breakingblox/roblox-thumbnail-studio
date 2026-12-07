@@ -163,7 +163,7 @@ async function plan(brain: BrainId, idea: string, pack: StylePack, kind: Kind, p
     system: instructions(pack, kind, pictures.length, candidates),
     text: JSON.stringify({ idea }) + (note ? `\n${note}` : ""),
     pictures: pictures.map((p, i) => ({ label: `Player's picture ${i + 1}:`, picture: p })),
-    schema: briefSchema(candidates),
+    schema: briefSchema(candidates, pack),
   });
   try {
     const first = finishBrief(await ask(), idea, pack, pictures.length);

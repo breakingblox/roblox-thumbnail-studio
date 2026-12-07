@@ -150,14 +150,14 @@
   {
    "file": "dramatic/01-survive-night-forest-glowing-eyed-monster.jpg",
    "style": "dramatic",
-   "layout": "chase",
+   "layout": "hero-left",
    "flags": [],
    "idea": "survive the night in the forest while a glowing-eyed monster watches from the trees"
   },
   {
    "file": "dramatic/02-giant-spider-dark-cave-player-holding.jpg",
    "style": "dramatic",
-   "layout": "chase",
+   "layout": "hero-left",
    "flags": [],
    "idea": "a giant spider in a dark cave and a player holding a torch"
   },
@@ -173,7 +173,7 @@
   {
    "file": "dramatic/04-campfire-survival-werewolf-creeping-dark-woods.jpg",
    "style": "dramatic",
-   "layout": "reaction",
+   "layout": "hero-left",
    "flags": [],
    "idea": "campfire survival with a werewolf creeping out of the dark woods"
   },
