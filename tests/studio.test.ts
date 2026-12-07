@@ -47,6 +47,16 @@ test("every prompt ends with the content rules", () => {
   assert.equal(withImageSafety(withImageSafety("x")).split("CONTENT RULES").length, 2);
 });
 
+test("decal styles tell the image model to keep the face print flat and level", () => {
+  const brief = validBrief(plan(), styleOf("cartoon"))!;
+  for (const id of ["cartoon", "dramatic"] as const) {
+    const pack = styleOf(id);
+    assert.ok(shortPrompt("thumbnail", pack, "x", brief, { player: 0, style: 3 }).includes("FACE PRINT"), id);
+    assert.ok(imagePrompt("thumbnail", pack, "x", brief, { player: 0, style: [{ flagged: false }] }).includes("FACE PRINT"), id);
+  }
+  assert.ok(!shortPrompt("thumbnail", styleOf("anime-art"), "x", null, { player: 0, style: 3 }).includes("FACE PRINT"));
+});
+
 test("on-picture text never reaches the image model", () => {
   assert.deepEqual(overlayTokens("+1 speed every click x2"), ["+1", "x2"]);
   assert.equal(noOverlay("+1 Escape the Tsunami"), "Escape the Tsunami");
