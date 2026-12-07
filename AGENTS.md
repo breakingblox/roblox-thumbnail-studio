@@ -19,7 +19,7 @@ It lists the planners and image makers that are ready (API keys in `.env`, CLIs 
 node src/cli.ts new "<their idea, in their words>" --style cartoon
 ```
 
-Styles: `cartoon` (Bright cartoon, the default), `dramatic` (dark horror and survival), `anime-3d`, `anime-art`,
+Styles: `cartoon` (Bright cartoon, the default), `dramatic` (dark horror and survival), `anime-3d`, `anime-art`, `anime-cartoon` (drawn anime powers),
 `cute` (cute pets). Add `--icon` for a square icon, `--n 2` for two pictures, `--pic file.png` for each picture of
 their own they want in the shot (characters, vehicles, places).
 

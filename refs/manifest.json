@@ -324,6 +324,76 @@
    "layout": "center-object",
    "flags": [],
    "idea": "baby axolotl friends swimming in a coral reef"
+  },
+  {
+   "file": "anime-cartoon/01-red-energy-fist-punch.jpg",
+   "style": "anime-cartoon",
+   "layout": "hero-left",
+   "flags": [],
+   "idea": "+1 cursed energy every click, punching with a fist wrapped in red energy"
+  },
+  {
+   "file": "anime-cartoon/02-eyes-glowing-gold-purple-power.jpg",
+   "style": "anime-cartoon",
+   "layout": "reaction",
+   "flags": [],
+   "idea": "the hero's eyes glowing gold as purple power surges around him"
+  },
+  {
+   "file": "anime-cartoon/03-noob-vs-max-level-sorcerer.jpg",
+   "style": "anime-cartoon",
+   "layout": "versus",
+   "flags": [],
+   "idea": "noob vs max level sorcerer"
+  },
+  {
+   "file": "anime-cartoon/04-absorbing-glowing-cursed-orb.jpg",
+   "style": "anime-cartoon",
+   "layout": "hero-left",
+   "flags": [],
+   "idea": "absorbing a glowing cursed orb into his hand"
+  },
+  {
+   "file": "anime-cartoon/05-punching-through-wall-shattering-glass.jpg",
+   "style": "anime-cartoon",
+   "layout": "hero-left",
+   "flags": [],
+   "idea": "punching through a wall with shattering glass flying"
+  },
+  {
+   "file": "anime-cartoon/06-hatching-cursed-pet-dark-egg.jpg",
+   "style": "anime-cartoon",
+   "layout": "hero-left",
+   "flags": [],
+   "idea": "hatching a cursed pet from a cracked dark egg"
+  },
+  {
+   "file": "anime-cartoon/07-launching-ragdoll-noob-energy-blast.jpg",
+   "style": "anime-cartoon",
+   "layout": "hero-left",
+   "flags": [],
+   "idea": "launching a ragdoll noob across the map with an energy blast"
+  },
+  {
+   "file": "anime-cartoon/08-weak-noob-powers-up-sorcerer.jpg",
+   "style": "anime-cartoon",
+   "layout": "versus",
+   "flags": [],
+   "idea": "the bacon-hair boy powers up from a weak noob into a glowing sorcerer"
+  },
+  {
+   "file": "anime-cartoon/09-charging-red-energy-ball-baseplate.jpg",
+   "style": "anime-cartoon",
+   "layout": "hero-left",
+   "flags": [],
+   "idea": "the bacon-hair boy charging a ball of red energy in his fist"
+  },
+  {
+   "file": "anime-cartoon/10-electric-blue-uppercut-grey-curse.jpg",
+   "style": "anime-cartoon",
+   "layout": "hero-left",
+   "flags": [],
+   "idea": "the bacon-hair boy uppercuts a big grey curse with an electric blue fist"
   }
  ]
 }

@@ -61,7 +61,7 @@ image maker. The studio only listens on your own computer.
 
 ## Using the studio
 
-1. **Make:** type your idea, pick a style (Bright cartoon, Dark and dramatic, Anime 3D, Anime art, Cute pets) and press
+1. **Make:** type your idea, pick a style (Bright cartoon, Dark and dramatic, Anime 3D, Anime art, Anime cartoon, Cute pets) and press
    **Make it**. Under *More options*: icon instead of thumbnail, how many, and your own pictures (your characters, cars
    or places to put in the shot).
 2. **Change:** say what should change and press **Change it**. Under *More options*:
@@ -105,7 +105,7 @@ New pictures copy the look of the example thumbnails. To make them look like you
 1. Pick at least 3 of your best thumbnails that share one look (5 to 10 is better). PNG, JPG or WebP. Only pictures
    you made or have the rights to, and nothing that isn't safe for 13-year-olds.
 2. Put them in `my-refs/` in a folder named after the style closest to them: `my-refs/cartoon`, `my-refs/dramatic`,
-   `my-refs/anime-3d`, `my-refs/anime-art` or `my-refs/cute`.
+   `my-refs/anime-3d`, `my-refs/anime-art`, `my-refs/anime-cartoon` or `my-refs/cute`.
 3. Restart the studio (`npm start`) and pick that style.
 
 Your pictures then replace the built-in examples for that style, and new pictures copy their look (drawing style,

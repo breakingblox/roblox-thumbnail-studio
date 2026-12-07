@@ -9,10 +9,11 @@ them.
 | `cartoon` | Bright cartoon: the bacon-hair hero with a smug grin next to one big thing, cyan sky, green baseplate, bold outlines |
 | `dramatic` | Dark and dramatic: night-time horror and survival, firelight, cartoon monsters |
 | `anime-3d` | Anime 3D: Roblox renders with auras, speed lines and power-ups |
+| `anime-cartoon` | Anime cartoon: drawn anime look, the bacon-hair hero with glowing powers and a giant monster behind, sunny baseplate |
 | `anime-art` | Anime art: painted key art with fire, lightning and smoke |
 | `cute` | Cute pets: soft, glossy pets in a pastel world |
 
-The 40 pictures here were made with this studio's own pipeline (planner, style examples, Gemini).
+The 50 pictures here were made with this studio's own pipeline (planner, style examples, Gemini).
 
 ## Adding your own
 

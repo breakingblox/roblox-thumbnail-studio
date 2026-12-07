@@ -20,7 +20,7 @@ const HELP = `Thumbnail Studio, command line
   node src/cli.ts add-ref <picture> --style S --layout L --idea "what it shows" [--flag house]  add a style example
 
 Options:
-  --style cartoon|dramatic|anime-3d|anime-art|cute   (default cartoon)
+  --style cartoon|dramatic|anime-3d|anime-art|anime-cartoon|cute   (default cartoon)
   --icon                 a square icon instead of a 16:9 thumbnail
   --n 2                  how many pictures (1-4)
   --pic file.png         one of your own pictures (repeat for more, up to 4)
