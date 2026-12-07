@@ -7,3 +7,7 @@ output/
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Your own style examples (see my-refs/README.md)
+my-refs/*
+!my-refs/README.md

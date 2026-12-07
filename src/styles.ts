@@ -251,6 +251,19 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
 };
 
 export const STYLE_IDS = Object.keys(STYLE_PACKS) as StyleId[];
+
+/** A style whose examples are your own pictures (my-refs/): the pictures alone set the look, so the pack's own house
+ *  rules and look words (which describe the built-in examples) step aside. The faces it may wear stay the same. */
+export function ownLook(pack: StylePack): StylePack {
+  return {
+    ...pack,
+    summary: `${pack.label}, in the exact look of the style pictures.`,
+    render: "Exactly the rendering of the style pictures (drawn or 3D, as they are).",
+    look: "exactly the look of the style pictures: their rendering, outlines, colours, light, effects, backgrounds and faces.",
+    faces: "Drawn exactly the way the style pictures draw faces.",
+    staging: undefined,
+  };
+}
 export const styleOf = (id: unknown): StylePack => STYLE_PACKS[(STYLE_IDS as unknown[]).includes(id) ? (id as StyleId) : "cartoon"];
 
 /** The full style spec, used when no examples could be attached. */

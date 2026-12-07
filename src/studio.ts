@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { asksForBones, brandWarning, screenFields, withImageSafety } from "./safety.ts";
-import { STYLE_PACKS, imagePrompt, overlayText, styleOf, type Kind, type ShotBrief, type StyleId, type StylePack } from "./styles.ts";
+import { STYLE_PACKS, imagePrompt, overlayText, ownLook, styleOf, type Kind, type ShotBrief, type StyleId, type StylePack } from "./styles.ts";
 import { shortPrompt, withBonesLook } from "./short-prompt.ts";
 import { briefSchema, castProblem, editInstructions, EDIT_SCHEMA, finishBrief, finishEdit, instructions } from "./planner.ts";
 import { editPrompt, PROVIDER_RETRY_NOTE } from "./edit-prompt.ts";
@@ -188,11 +188,13 @@ export async function create(input: CreateInput): Promise<Result> {
   const screen = screenFields({ idea });
   if (!screen.ok) throw new SafetyError(screen.message);
   const kind: Kind = input.kind === "icon" ? "icon" : "thumbnail";
-  const pack = styleOf(input.style);
+  const manifest = loadManifest();
+  const chosen = styleOf(input.style);
+  // Your own pictures in my-refs/<style> set the look on their own.
+  const pack = manifest.images.some((i) => i.style === chosen.id && i.own) ? ownLook(chosen) : chosen;
   const pictures = (input.pictures || []).slice(0, 4);
   const n = Math.min(4, Math.max(1, Math.floor(input.n || 1)));
   const notes: string[] = [];
-  const manifest = loadManifest();
   const candidates = styleCandidates(pack.id, manifest, idea);
 
   let brief = input.brief !== undefined ? finishBrief(input.brief, idea, pack, pictures.length).brief

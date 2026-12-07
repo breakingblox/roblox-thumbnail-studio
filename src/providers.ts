@@ -174,7 +174,7 @@ async function paintOpenAI(job: PaintJob, model = MODELS.openaiImage): Promise<P
 async function paintGemini(job: PaintJob): Promise<Picture[]> {
   const request = (thinking: boolean) => JSON.stringify({
     contents: [{ role: "user", parts: [...job.pictures.map((p) => ({ inline_data: { mime_type: p.type, data: b64(p) } })), { text: job.prompt }] }],
-    generationConfig: { responseModalities: ["IMAGE"], ...(thinking ? {} : { thinkingConfig: { thinkingBudget: 0 } }), imageConfig: { aspectRatio: job.kind === "icon" ? "1:1" : "16:9", imageSize: env("GEMINI_IMAGE_SIZE") || "1K" } },
+    generationConfig: { responseModalities: ["IMAGE"], ...(thinking ? {} : { thinkingConfig: { thinkingBudget: 0 } }), imageConfig: { aspectRatio: job.kind === "icon" ? "1:1" : "16:9", imageSize: env("GEMINI_IMAGE_SIZE") || "2K" } },
   });
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODELS.geminiImage)}:generateContent`;
   const one = async (i: number): Promise<Picture> => {
