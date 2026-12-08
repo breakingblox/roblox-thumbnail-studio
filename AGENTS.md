@@ -3,6 +3,9 @@
 This folder is a Roblox thumbnail studio. When the person asks you to make or change a thumbnail or icon, use the
 studio's command line as below. Commands run from this folder. Node 22.18+ runs the TypeScript files directly.
 
+When the person asks you to change the studio's own code (a new feature, a fix), follow
+[CONTRIBUTING.md](CONTRIBUTING.md): it maps the code and lists the rules every change keeps.
+
 ## 1. See what's set up
 
 ```bash

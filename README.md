@@ -152,6 +152,11 @@ npm test
 
 No keys or network needed. `npm run check` type-checks the code (it downloads TypeScript once).
 
+## Working on the code
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): setting up, how the code fits together, the rules every change keeps, and
+how to add a feature.
+
 ## License
 
 MIT: see [LICENSE](LICENSE). The pictures in `refs/` are AI-generated (Gemini pictures carry Google's invisible

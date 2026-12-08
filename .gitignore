@@ -5,6 +5,8 @@
 # Pictures you make
 output/
 node_modules/
+# Type-checking tools (npm run check)
+.typecheck/
 .DS_Store
 Thumbs.db
 
