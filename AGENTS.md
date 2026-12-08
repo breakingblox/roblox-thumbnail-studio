@@ -11,6 +11,17 @@ node src/cli.ts setup
 
 It lists the planners and image makers that are ready (API keys in `.env`, CLIs installed) and the defaults.
 
+**In a Claude cloud session** (Claude Code on the web or in the Claude app): if `setup` shows no Gemini or OpenAI key,
+but the session lists `generativelanguage.googleapis.com` or `api.openai.com` among its connected services, the
+session's network adds those keys to the studio's calls. Give the studio a placeholder for each one listed (only when
+`.env` has no key for it), then run `setup` again:
+
+```bash
+printf 'GEMINI_API_KEY=connected\nOPENAI_API_KEY=connected\n' >> .env
+```
+
+The studio sends its calls through the session's proxy on its own. Never write a real key anywhere yourself.
+
 ## 2. Make a new thumbnail
 
 **If an image maker is ready (gemini, openai or codex-cli) and a planner is ready:**
@@ -53,7 +64,8 @@ everything outside it is put back exactly.
 
 ## 4. Tell them the result
 
-Give the saved file path. Tell them any words the command says to add: pictures never contain text, so titles, "+1"
+Give the saved file path, and show the picture in the chat if your app can show files (Claude Code can). Tell them
+any words the command says to add: pictures never contain text, so titles, "+1"
 and prices are added in the studio's Text tab (`npm start`, bring the picture in, then Text) or any editor. Show any
 notes the command prints.
 

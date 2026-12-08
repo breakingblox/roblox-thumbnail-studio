@@ -75,11 +75,29 @@ image maker. The studio only listens on your own computer.
 **Download** saves a 1920×1080 JPG for thumbnails, or 512×512 for icons (the sizes Roblox uses), with your text on it.
 The pictures themselves (without text) are also saved in `output/`.
 
+## Make thumbnails in a Claude Desktop chat
+
+With a Gemini or OpenAI key in `.env`, run this once:
+
+```bash
+npm run thumb -- claude-desktop
+```
+
+Quit Claude Desktop completely and open it again. Then ask in any chat: *"make a Roblox thumbnail of a noob escaping a
+giant tsunami"*. Claude makes it with the studio and shows it right in the chat (a smaller preview; the full picture is
+saved in `output/`). Ask for changes ("make it night"), an icon, more than one, or another style the same way. Claude
+Desktop starts the studio on your computer when it needs it, and your keys stay in `.env`.
+
+If Claude Desktop doesn't list the studio, run `npm run thumb -- claude-desktop --print` and paste what it shows into
+Settings > Developer > Edit Config. Previews use what your computer already has (macOS and Windows have it built in).
+
 ## Using it from your AI agent
 
 Open this folder in **Claude Code**, **Codex** or **Gemini CLI** and ask: *"make a thumbnail of a noob escaping a
 tsunami"*. The agent follows `AGENTS.md`: on a plan with no keys, the agent plans the shot itself (on your plan), and
-then makes the picture with an image key, with Codex's image tool, or gives you the prompt to paste.
+then makes the picture with an image key, with Codex's image tool, or gives you the prompt to paste. Claude Code shows
+the picture in the chat. In Claude Code on the web or in the Claude app, Gemini and OpenAI services connected to the
+session work too: Claude sets the studio up for them.
 
 ## Command line
 

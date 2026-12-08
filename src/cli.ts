@@ -1,7 +1,11 @@
 // The studio from the command line. Run `node src/cli.ts help` for the commands.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { useProxyFromEnv } from "./proxy.ts";
 import { loadEnv } from "./env.ts";
+useProxyFromEnv();
 loadEnv();
 const { OUTPUT_DIR, STYLES, SafetyError, create, edit, setup } = await import("./studio.ts");
 const { ProviderError } = await import("./providers.ts");
@@ -18,6 +22,7 @@ const HELP = `Thumbnail Studio, command line
   node src/cli.ts plan "idea" [--style S] [--icon]   print the planner's instructions and schema (for agents)
   node src/cli.ts make "idea" --brief plan.json [options]  make a picture from a plan you wrote (for agents)
   node src/cli.ts add-ref <picture> --style S --layout L --idea "what it shows" [--flag house]  add a style example
+  node src/cli.ts claude-desktop [--print]        add the studio to Claude Desktop, to make thumbnails in its chat
 
 Options:
   --style cartoon|dramatic|anime-3d|anime-art|anime-cartoon|cute   (default cartoon)
@@ -40,7 +45,7 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a.startsWith("--")) {
     const key = a.slice(2);
-    const takes = !["icon"].includes(key);
+    const takes = !["icon", "print"].includes(key);
     (flags[key] ||= []).push(takes ? args[++i] ?? "" : "true");
   } else words.push(a);
 }
@@ -69,7 +74,47 @@ function report(out: Awaited<ReturnType<typeof create>>) {
   }
 }
 
+/** Where Claude Desktop keeps its connectors (Settings > Developer > Edit Config opens the same file). */
+function desktopConfigFile(): string {
+  if (process.platform === "darwin") return path.join(os.homedir(), "Library", "Application Support", "Claude", "claude_desktop_config.json");
+  if (process.platform === "win32") return path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "Claude", "claude_desktop_config.json");
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "Claude", "claude_desktop_config.json");
+}
+
+/** Adds the studio's connector (src/mcp.ts) to Claude Desktop, keeping every other connector and a backup. */
+function addToClaudeDesktop() {
+  const server = path.join(path.dirname(fileURLToPath(import.meta.url)), "mcp.ts");
+  // The full path to this Node: Claude Desktop doesn't see the PATH your terminal has.
+  const entry = { command: process.execPath, args: [server] };
+  const file = desktopConfigFile();
+  const snippet = JSON.stringify({ mcpServers: { "thumbnail-studio": entry } }, null, 2);
+  const manual = `In Claude Desktop, open Settings > Developer > Edit Config, and add this to the file (merge it into "mcpServers" if it has one):\n\n${snippet}`;
+  if (flags.print) return console.log(manual);
+  let config: { mcpServers?: Record<string, unknown> } = {};
+  if (existsSync(file)) {
+    try {
+      config = JSON.parse(readFileSync(file, "utf8") || "{}");
+      if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("not an object");
+    } catch {
+      return console.log(`Claude Desktop's settings file (${file}) isn't valid JSON, so it was left as it is.\n${manual}`);
+    }
+    copyFileSync(file, `${file}.bak`);
+  } else mkdirSync(path.dirname(file), { recursive: true });
+  config.mcpServers = { ...(config.mcpServers || {}), "thumbnail-studio": entry };
+  writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+  const s = setup(true);
+  console.log(`Added Thumbnail Studio to Claude Desktop (${file}${existsSync(`${file}.bak`) ? `; the old file is kept as ${path.basename(file)}.bak` : ""}).
+
+Quit Claude Desktop completely and open it again. Then ask in a chat, for example:
+  "Make a Roblox thumbnail of a noob escaping a giant tsunami"
+
+It uses the keys in ${path.join(path.dirname(server), "..", ".env")} and saves pictures in ${OUTPUT_DIR}.`);
+  if (s.defaults.newPainter === "handoff") console.log("\nNo image maker is set up yet: add a Gemini or OpenAI key to .env first (see the README).");
+  console.log(`\nIf Claude Desktop doesn't show it: ${manual}`);
+}
+
 async function main() {
+  if (command === "claude-desktop") return addToClaudeDesktop();
   if (command === "setup") {
     const s = setup(true);
     console.log("Planners:");

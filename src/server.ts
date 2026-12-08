@@ -5,7 +5,9 @@ import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from "n
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { stripTypeScriptTypes } from "node:module";
+import { useProxyFromEnv } from "./proxy.ts";
 import { loadEnv } from "./env.ts";
+useProxyFromEnv();
 loadEnv();
 const { OUTPUT_DIR, STYLES, SafetyError, create, edit, setup } = await import("./studio.ts");
 const { ProviderError, MODELS } = await import("./providers.ts");
