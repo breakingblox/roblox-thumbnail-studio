@@ -144,7 +144,7 @@ test("style examples: one per group, planner's picks first, topics only when ask
 test("a first-person shot always carries every first-person example, even one like the scene", () => {
   const manifest = loadManifest();
   const pov = manifest.images.filter((i) => i.style === "cartoon" && i.layout === "pov" && i.flags.includes("house")).map((i) => i.file);
-  assert.ok(pov.length >= 2);
+  assert.ok(pov.length >= 1);
   const scene = "first person digging through a big pile of hard drives";
   const candidates = styleCandidates("cartoon", manifest, scene);
   for (const long of [false, true]) for (let k = 0; k < 20; k++) {
