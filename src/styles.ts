@@ -167,10 +167,10 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
     label: "Bright cartoon",
     summary: "Clean, bright Roblox GFX like a top simulator thumbnail: the bacon-hair hero with a smug grin next to the one thing the idea is about, in a plain, bright setting (a studded baseplate under a cyan sky, or a moonlit blue one for a night idea, or a clean, simple room when the idea happens indoors), bold outlines, almost no clutter.",
     render: "Clean 3D Roblox GFX render: smooth plastic avatars and props in flat colours with soft shading, a bold dark outline around every character and main object, and very little texture or fine detail (a baseplate's studs are the one exception: always crisp and clearly drawn).",
-    lighting: "Bright, even light (sunny daylight outdoors; a night idea is a clear moonlit blue night with warm lamp or spotlight glow, still bright) with soft shadows and a gentle rim light. Clean and saturated, no murky dark corners.",
+    lighting: "Bright, even light (sunny daylight outdoors; a night idea is a clear moonlit blue night with warm lamp or spotlight glow, still bright) with soft shadows and a gentle rim light. Clean and saturated, no murky dark corners. Danger or bad weather never darkens the characters: with a tornado, a storm, a giant wave or a monster right behind them, they are lit exactly as in every other picture, faces bright white and hair and clothes in their full, true colours.",
     camera: "Low angle with a wide lens. The hero is big in the foreground, often cropped by the frame edge; the second subject (object, monster, prize, rival) is big in the frame on the other side, close to the camera, at its real size unless the idea makes it giant.",
     palette: "Outdoors, a cyan sky with a few soft, puffy white clouds (moonlit blue at night) over a bright green studded baseplate; indoors, clean walls and floor in light, soft colours. One hot accent (red, gold or rainbow) on the prize.",
-    characters: "Classic Roblox avatars, usually the bacon-hair starter avatar (swoopy brown hair, black jacket, blue t-shirt, dark pants) wearing the smug grin face decal, in dynamic, readable poses.",
+    characters: "Classic Roblox avatars, usually the bacon-hair starter avatar (swoopy bright orange-brown hair, black jacket, blue t-shirt, dark pants) wearing the smug grin face decal, in dynamic, readable poses.",
     background: "Where the idea happens, kept plain. Indoors (a nurse: a hospital ward; a chef: a kitchen; a classroom, an office, a vault): a bright, clean room with plain walls and floor. Otherwise a plain Roblox world: cyan sky, soft clouds (moonlit blue at night), a bright green baseplate. Behind the action only the one or two things that say where it is (a hospital bed; a prison's fence and guard tower), never filler trees, bushes, rocks or buildings: they pull the eye off the focal point. Where there is action, one or two white motion swooshes or speed lines and a few chunky flying bits.",
     faces: "Flat 2D Roblox face decals printed on the head, like the classic catalog faces: simple black line-drawn eyes and brows and one simple drawn mouth. The hero's usual face is the smug grin decal: half-closed eyes with small pupils, raised curved eyebrows and a wide, toothy white grin. Other expressions read through the decal (shocked open mouth, crying with streaming blue tears, angry brows). No nose, no sculpted lips or cheeks, no realistic or glossy eyes, no wrinkles, no extra sweat drops.",
     bodies: ROBLOX_BODIES,
@@ -532,6 +532,8 @@ export function imagePrompt(kind: Kind, pack: StylePack, request: string, brief:
     const flagged = a.style.map((x, i) => (x.flagged ? from + i : 0)).filter(Boolean);
     if (flagged.length) lines.push(`Ignore the game logo or known character in ${flagged.length > 1 ? `pictures ${flagged.join(", ")}` : `picture ${flagged[0]}`}.`);
     if (pack.look) lines.push(`LOOK, as in the examples: ${pack.look}`);
+    // The house style's light is the same in every picture, whichever examples were picked.
+    if (pack.staging) lines.push(`LIGHT: ${pack.lighting}`);
   } else {
     lines.push(styleBlock(pack));
   }

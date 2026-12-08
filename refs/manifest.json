@@ -65,15 +65,6 @@
    "idea": "catch a giant golden fish at the beach"
   },
   {
-   "file": "cartoon/08-giant-tornado-chasing.jpg",
-   "style": "cartoon",
-   "layout": "chase",
-   "flags": [
-    "house"
-   ],
-   "idea": "a giant tornado chasing you"
-  },
-  {
    "file": "cartoon/09-grow-giant-pumpkin-farm.jpg",
    "style": "cartoon",
    "layout": "center-object",

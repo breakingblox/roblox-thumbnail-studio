@@ -13,7 +13,7 @@ them.
 | `anime-art` | Anime art: painted key art with fire, lightning and smoke |
 | `cute` | Cute pets: soft, glossy pets in a pastel world |
 
-The 50 pictures here were made with this studio's own pipeline (planner, style examples, Gemini).
+The 49 pictures here were made with this studio's own pipeline (planner, style examples, Gemini).
 
 ## Adding your own
 
