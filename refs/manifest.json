@@ -19,15 +19,6 @@
    "idea": "hatch a giant golden egg"
   },
   {
-   "file": "cartoon/03-noob-vs-pro-sword-fight.jpg",
-   "style": "cartoon",
-   "layout": "versus",
-   "flags": [
-    "house"
-   ],
-   "idea": "noob vs pro sword fight"
-  },
-  {
    "file": "cartoon/04-mine-giant-diamond-ore-pickaxe.jpg",
    "style": "cartoon",
    "layout": "hero-left",
