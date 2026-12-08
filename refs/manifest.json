@@ -28,25 +28,6 @@
    "idea": "mine a giant diamond ore with a pickaxe"
   },
   {
-   "file": "cartoon/05-rob-bank-vault-run-off-bag.jpg",
-   "style": "cartoon",
-   "layout": "chase",
-   "flags": [
-    "house",
-    "indoors"
-   ],
-   "idea": "rob the bank vault and run off with a bag of gold"
-  },
-  {
-   "file": "cartoon/06-first-person-blasting-zombie-boss-laser.jpg",
-   "style": "cartoon",
-   "layout": "pov",
-   "flags": [
-    "house"
-   ],
-   "idea": "first person blasting a zombie boss with a laser blaster"
-  },
-  {
    "file": "cartoon/07-catch-giant-golden-fish-beach.jpg",
    "style": "cartoon",
    "layout": "hero-left",
@@ -128,6 +109,24 @@
     "house"
    ],
    "idea": "a hungry shark leaping out of the water at you"
+  },
+  {
+   "file": "cartoon/17-first-person-scooping-pile-gold-coins.jpg",
+   "style": "cartoon",
+   "layout": "pov",
+   "flags": [
+    "house"
+   ],
+   "idea": "first person, scooping up a giant pile of gold coins"
+  },
+  {
+   "file": "cartoon/18-first-person-water-blaster-slime-monster.jpg",
+   "style": "cartoon",
+   "layout": "pov",
+   "flags": [
+    "house"
+   ],
+   "idea": "first person, soaking a giant slime monster with a water blaster"
   },
   {
    "file": "dramatic/01-survive-night-forest-glowing-eyed-monster.jpg",
