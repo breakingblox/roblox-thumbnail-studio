@@ -180,7 +180,7 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
     palette: "Outdoors, a cyan sky with a few soft, puffy white clouds (moonlit blue at night) over a bright green studded baseplate; indoors, clean walls and floor in light, soft colours. One hot accent (red, gold or rainbow) on the prize.",
     characters: "Classic Roblox avatars, usually the bacon-hair starter avatar (swoopy bright orange-brown hair, black jacket, blue t-shirt, dark pants) wearing the smug grin face decal, in dynamic, readable poses.",
     background: "Where the idea happens, kept plain. Indoors (a nurse: a hospital ward; a chef: a kitchen; a classroom, an office, a vault): a bright, clean room with plain walls and floor. Otherwise a plain Roblox world: cyan sky, soft clouds (moonlit blue at night), a bright green baseplate. Behind the action only the one or two things that say where it is (a hospital bed; a prison's fence and guard tower), never filler trees, bushes, rocks or buildings: they pull the eye off the focal point. Where there is action, one or two white motion swooshes or speed lines and a few chunky flying bits.",
-    faces: "Flat 2D Roblox face decals printed on the head, like the classic catalog faces: simple black line-drawn eyes and brows and one simple drawn mouth. The hero's usual face is the smug grin decal: half-closed eyes with small pupils, raised curved eyebrows and a wide, toothy white grin. Other expressions read through the decal (shocked open mouth, crying with streaming blue tears, angry brows). No nose, no sculpted lips or cheeks, no realistic or glossy eyes, no wrinkles, no extra sweat drops.",
+    faces: "Flat 2D Roblox face decals printed on the head, like the classic catalog faces: simple black line-drawn eyes and brows and one simple drawn mouth. The hero's usual face is the smug grin decal: thick, dark eyebrows arched high, one a little higher than the other, over narrowed, alert eyes (a bold upper lid across each small black pupil, glancing to the side), and a wide, toothy white grin: confident, cheeky and wide awake. Other expressions read through the decal (shocked open mouth, crying with streaming blue tears, angry brows). No nose, no sculpted lips or cheeks, no realistic or glossy eyes, no wrinkles, no extra sweat drops.",
     bodies: ROBLOX_BODIES,
     decalFaces: true,
     title: "Chunky rounded bold letters, white or rainbow/gold gradient, with a thick black outline and a drop shadow.",
@@ -314,7 +314,7 @@ export function styleBlock(pack: StylePack): string {
 
 // The face decals characters are cast with, by feeling.
 export const FACES = [
-  { id: "smug-grin", look: "the hero's smug grin: level half-closed eyes, raised curved brows, a wide toothy grin, never droopy or baggy eyes" },
+  { id: "smug-grin", look: "the hero's smug grin: thick, dark eyebrows arched high, one a little higher than the other, over level, narrowed, alert eyes (a bold upper lid across each small pupil, glancing to the side), a wide toothy grin, confident and wide awake" },
   { id: "smile", look: "classic smile: two oval eyes, a simple curved smile" },
   { id: "happy", look: "big happy grin: open smiling mouth" },
   { id: "laughing", look: "laughing: squinting eyes, open laughing mouth" },
