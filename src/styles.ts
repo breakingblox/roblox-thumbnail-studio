@@ -122,14 +122,17 @@ export function deGesture(t: string): string {
 export const NOOB_BODY_RULE = " The classic noob is the exception: he is the classic R6 body. Each of his arms is one straight block with no elbow and no hand, half as wide as his torso and as long as his torso is tall, joined at a top corner of the torso; each leg is one straight block with no knee.";
 
 const HAND_PRESENT = "Every arm in view ends in its hand, a separate shape from the forearm.";
+/** A waving George W. Bush came out with a sculpted hand and thumb on his raised arm and a plain block on the lowered
+ *  one: "the same on both hands" wasn't enough once the two arms did different things. */
+export const SAME_HANDS = "A character's two hands are the same model whatever each arm is doing: a raised, waving or pointing arm ends exactly as the lowered or resting one does, never an open hand, a thumb or fingers on one arm and a plain block on the other.";
 /** `player`: how many of the player's pictures show characters (they keep their own hands). `sheet`: a character
  *  sheet is attached, whose hand is the hand. */
 export function handsRule(player: number, gloves = false, noob = false, sheet = false): string {
   const own = player ? " A character taken from the player's own pictures keeps the hands shown there." : "";
   const glove = gloves ? " Gloves the scene calls for go over this hand, glove-sized, never bigger than the head." : "";
   const blocky = noob ? " The classic noob is the exception: he has no hands, his arms are plain blocks that end flat, and what he holds sits against the end of his arm." : "";
-  if (sheet) return `HANDS: every Roblox character has the Roblox avatar hand the CHARACTER SHEET shows, the same shape and size: smooth plastic in the character's skin colour, the same on both hands. ${HAND_PRESENT} A hand that holds something has the handle in it; a character's two hands stay apart.${blocky}${glove}${own}`;
-  return `HANDS: every Roblox character has the Roblox avatar hand the style examples show: small, thick and rounded, smooth plastic about as wide as the forearm, the same on both hands, in the character's skin colour. ${HAND_PRESENT} A hand that holds something wraps round its handle; a character's two hands stay apart.${blocky}${glove}${own}`;
+  if (sheet) return `HANDS: every Roblox character has the Roblox avatar hand the CHARACTER SHEET shows, the same shape and size: smooth plastic in the character's skin colour, the same on both hands. ${SAME_HANDS} ${HAND_PRESENT} A hand that holds something has the handle in it; a character's two hands stay apart.${blocky}${glove}${own}`;
+  return `HANDS: every Roblox character has the Roblox avatar hand the style examples show: small, thick and rounded, smooth plastic about as wide as the forearm, the same on both hands, in the character's skin colour. ${SAME_HANDS} ${HAND_PRESENT} A hand that holds something wraps round its handle; a character's two hands stay apart.${blocky}${glove}${own}`;
 }
 export const HANDS_SHAPE_TEXT = HANDS_SHAPE;
 

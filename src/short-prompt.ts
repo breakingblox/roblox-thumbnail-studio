@@ -4,7 +4,7 @@
 // shrink him. So: the idea, the planned scene in a few lines, what each attached picture is, the house rules, a few
 // guard lines, and the content rules.
 import { IMAGE_SAFETY_RULES } from "./safety.ts";
-import { FACES, FACE_DECAL_RULE, GROUND_RULE, INSIDE_RULE, INSIDE_VEHICLE, LAYOUTS, NAMED_THINGS, NO_LOGOS, RIDE_RULE, RIDING, SKIN_RULE, STRUCTURE_RULE, STYLE_FIXED_RULE, playerPictureLines, type Kind, type ShotBrief, type StylePack } from "./styles.ts";
+import { FACES, FACE_DECAL_RULE, SAME_HANDS, GROUND_RULE, INSIDE_RULE, INSIDE_VEHICLE, LAYOUTS, NAMED_THINGS, NO_LOGOS, RIDE_RULE, RIDING, SKIN_RULE, STRUCTURE_RULE, STYLE_FIXED_RULE, playerPictureLines, type Kind, type ShotBrief, type StylePack } from "./styles.ts";
 import { noOverlay } from "./text.ts";
 
 const sentence = (s: string) => noOverlay(s).replace(/[.\s]+$/, "");
@@ -61,7 +61,7 @@ export const RIDER_RULE = "The one exception: a character the scene puts in or o
 /** Nothing in a new picture may look taken from a style picture: every thumbnail has its own props and places. */
 export const NEW_DESIGNS_RULE = "NEW DESIGNS: the style pictures show how to render, never what to draw. Every prop, building, vehicle, creature and place in this picture is a new design of its own. Where the scene needs something a style picture also shows (a vault, a boat, a tree, a pile of cash, a room), draw a clearly different one, with its own shape, parts, colours and angle, never a copy or a near-copy of theirs. The layout and the camera are this shot's own too.";
 const CAST_ONLY = "Only the characters the idea and the scene name: no extra people, no crowd, no second copy of the main character. Each has two arms and two hands; a hand holds at most one thing.";
-export const PLAIN_HANDS_RULE = "HANDS: a Roblox avatar's hand has no fingers: it is one small, thick, rounded shape about as wide as the forearm, in the skin colour, the same on both arms. It never points, waves or makes a finger gesture: where the idea says pointing, the whole arm stretches toward the thing and the hand stays that closed, rounded shape.";
+export const PLAIN_HANDS_RULE = `HANDS: a Roblox avatar's hand has no fingers and no thumb: it is one small, thick, rounded shape about as wide as the forearm, in the skin colour, the same on both arms. ${SAME_HANDS} It never points, waves or makes a finger gesture: where the idea says pointing or waving, the whole arm does it and the hand stays that closed, rounded shape.`;
 const HURT = "Someone hurt or scared shows it in the face and the pose only: never cuts, scratches, bruises, blood or wounds.";
 export const HURT_BONES = "Someone hurt or scared shows it in the face and the pose. The broken bones the idea asks for show the cartoon X-ray way the CONTENT RULES describe (clean white cartoon bones inside a whole, smooth limb or body, a clear crack or snap, small impact stars), big enough to read at a glance: never cuts, scratches, bruises, blood or wounds.";
 /** A finished short prompt with its hurt line swapped for the broken-bones one. */
