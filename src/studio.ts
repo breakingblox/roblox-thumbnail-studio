@@ -11,11 +11,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { asksForBones, brandWarning, screenFields, withImageSafety } from "./safety.ts";
-import { STYLE_PACKS, imagePrompt, overlayText, ownLook, styleOf, type Kind, type ShotBrief, type StyleId, type StylePack } from "./styles.ts";
+import { STYLE_PACKS, imagePrompt, overlayText, ownLook, styleOf, type Kind, type LayoutId, type ShotBrief, type StyleId, type StylePack } from "./styles.ts";
 import { shortPrompt, withBonesLook } from "./short-prompt.ts";
 import { briefSchema, castProblem, editInstructions, EDIT_SCHEMA, finishBrief, finishEdit, instructions } from "./planner.ts";
 import { editPrompt, PROVIDER_RETRY_NOTE } from "./edit-prompt.ts";
-import { isFlagged, loadManifest, pickStyleRefs, readRef, styleCandidates, type Picture, type RefImage } from "./refs.ts";
+import { isFlagged, loadManifest, pickStyleRefs, readRef, styleCandidates, type Manifest, type Picture, type RefImage } from "./refs.ts";
 import { KEYS, ProviderError, askJson, flaggedPicture, paint, type BrainId, type PainterId } from "./providers.ts";
 import { CLI_NAMES, installedClis, type CliBrain } from "./cli-brains.ts";
 import { PROMPT_MAX } from "./text.ts";
@@ -101,18 +101,29 @@ async function checked(pictures: Picture[], notes: string[]): Promise<Picture[]>
 }
 
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "picture";
-function save(pictures: Picture[], label: string, meta: object): Made[] {
+/** Saves pictures (and the first one's details as .json) in `root`/<day>/. */
+export function save(pictures: Picture[], label: string, meta: object, root = OUTPUT_DIR): Made[] {
   const day = new Date().toISOString().slice(0, 10);
-  const dir = path.join(OUTPUT_DIR, day);
+  const dir = path.join(root, day);
   mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, "");
-  return pictures.map((p, i) => {
-    const ext = p.type === "image/jpeg" ? "jpg" : p.type === "image/webp" ? "webp" : "png";
-    const file = `${day}/${stamp}-${slug(label)}${pictures.length > 1 ? `-${i + 1}` : ""}.${ext}`;
-    writeFileSync(path.join(OUTPUT_DIR, file), p.data);
-    if (i === 0) writeFileSync(path.join(OUTPUT_DIR, file.replace(/\.\w+$/, ".json")), JSON.stringify(meta, null, 1));
-    return { file, picture: p };
-  });
+  const ext = (p: Picture) => (p.type === "image/jpeg" ? "jpg" : p.type === "image/webp" ? "webp" : "png");
+  if (!pictures.length) return [];
+  // Two runs that finish in the same second must not write over each other: the first file is only created if it
+  // isn't there yet, and if it is, the name moves on (183428b, 183428c, ...).
+  for (let k = 0; ; k++) {
+    const base = `${day}/${stamp}${k ? String.fromCharCode(97 + k) : ""}-${slug(label)}`;
+    const files = pictures.map((p, i) => `${base}${pictures.length > 1 ? `-${i + 1}` : ""}.${ext(p)}`);
+    try {
+      writeFileSync(path.join(root, files[0]), pictures[0].data, { flag: "wx" });
+    } catch (e) {
+      if ((e as { code?: string }).code === "EEXIST" && k < 25) continue;
+      throw e;
+    }
+    pictures.slice(1).forEach((p, i) => writeFileSync(path.join(root, files[i + 1]), p.data));
+    writeFileSync(path.join(root, files[0].replace(/\.\w+$/, ".json")), JSON.stringify(meta, null, 1));
+    return pictures.map((picture, i) => ({ file: files[i], picture }));
+  }
 }
 
 /** Paints, and on a provider's own safety refusal of an ordinary game scene sends it once more, framed as the cartoon
@@ -155,6 +166,18 @@ function unlike(pool: RefImage[], scene: string): RefImage[] {
   const scored = pool.map((i, at) => ({ i, at, n: words(`${i.idea || ""} ${i.file}`).filter((w) => seen.has(w)).length }));
   const none = scored.filter((x) => x.n === 0);
   return (none.length >= 3 ? none : [...scored].sort((x, y) => x.n - y.n || x.at - y.at).slice(0, 3)).map((x) => x.i);
+}
+
+/** The style examples attached to a new picture. The long prompt (OpenAI) takes the planner's picks; the short one
+ *  (Gemini, hand-off) takes examples that don't show what this shot shows. Only the first-person examples show the
+ *  player's own hands up close, so a first-person shot gets all of them on both, even one that shares a word with the
+ *  scene: with only one attached, close hands came back as cartoon gloves with knuckles. */
+export function styleExamples(style: StyleId, manifest: Manifest, candidates: RefImage[], o: { layout: LayoutId; long: boolean; prefer?: string[]; scene: string; request: string }): RefImage[] {
+  const closeUp = o.layout === "pov" ? candidates.filter((i) => i.layout === "pov").map((i) => i.file) : [];
+  if (o.long) return pickStyleRefs(style, manifest, { layout: o.layout, prefer: [...closeUp, ...(o.prefer || [])], request: o.request });
+  const own = manifest.images.filter((i) => i.style === style);
+  const pool = [...manifest.images.filter((i) => i.style !== style), ...own.filter((i) => closeUp.includes(i.file)), ...unlike(own.filter((i) => !closeUp.includes(i.file)), o.scene)];
+  return pickStyleRefs(style, { images: pool }, { layout: o.layout, prefer: closeUp, request: o.request });
 }
 
 async function plan(brain: BrainId, idea: string, pack: StylePack, kind: Kind, pictures: Picture[], candidates: RefImage[], notes: string[]): Promise<ShotBrief | null> {
@@ -209,9 +232,7 @@ export async function create(input: CreateInput): Promise<Result> {
   const long = painter === "openai";
   const layout = brief?.layout ?? pack.layouts[0];
   const scene = [idea, brief?.subject, brief?.action, brief?.setting, brief?.extras].filter(Boolean).join(" ");
-  const examples = long
-    ? pickStyleRefs(pack.id, manifest, { layout, prefer: brief?.examples, request: idea })
-    : pickStyleRefs(pack.id, { images: [...manifest.images.filter((i) => i.style !== pack.id), ...unlike(manifest.images.filter((i) => i.style === pack.id), scene)] }, { layout, request: idea });
+  const examples = styleExamples(pack.id, manifest, candidates, { layout, long, prefer: brief?.examples, scene, request: idea });
   const examplePictures = examples.map((r) => readRef(r.file));
   const bones = asksForBones(idea);
   const prompt = long

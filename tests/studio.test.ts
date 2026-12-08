@@ -12,6 +12,7 @@ import { REFS_DIR, loadManifest, pickStyleRefs, styleCandidates } from "../src/r
 import { parseJsonAnswer } from "../src/providers.ts";
 import { overlayTokens, noOverlay } from "../src/text.ts";
 import { houseTone, localContrast, saturate } from "../src/finish.ts";
+import { save, styleExamples } from "../src/studio.ts";
 
 const plan = (o: Record<string, unknown> = {}) => ({
   famous: [], idea: "", composition: "", subject: "bacon-hair boy running", action: "sprinting toward the camera", emotion: "excited", setting: "studded green baseplate",
@@ -138,6 +139,30 @@ test("style examples: one per group, planner's picks first, topics only when ask
     assert.ok(!picked.some((i) => i.file === "d.jpg"));
   }
   assert.ok(styleCandidates("cartoon", manifest, "chop the tree").some((i) => i.file === "d.jpg"));
+});
+
+test("a first-person shot always carries every first-person example, even one like the scene", () => {
+  const manifest = loadManifest();
+  const pov = manifest.images.filter((i) => i.style === "cartoon" && i.layout === "pov" && i.flags.includes("house")).map((i) => i.file);
+  assert.ok(pov.length >= 2);
+  const scene = "first person digging through a big pile of hard drives";
+  const candidates = styleCandidates("cartoon", manifest, scene);
+  for (const long of [false, true]) for (let k = 0; k < 20; k++) {
+    const files = styleExamples("cartoon", manifest, candidates, { layout: "pov", long, prefer: [], scene, request: scene }).map((i) => i.file);
+    for (const f of pov) assert.ok(files.includes(f), `${long ? "long" : "short"}: ${f} missing from ${files.join(", ")}`);
+    assert.equal(files.length, 3);
+  }
+});
+
+test("two runs saved in the same second keep both sets of pictures", async () => {
+  const { mkdtempSync, readFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const root = mkdtempSync(path.join(tmpdir(), "out-"));
+  const pic = (s: string) => ({ name: "p.jpg", type: "image/jpeg", data: Buffer.from(s) });
+  const runs = [save([pic("a1"), pic("a2")], "same idea", {}, root), save([pic("b1"), pic("b2")], "same idea", {}, root), save([pic("c1")], "same idea", {}, root)];
+  const files = runs.flat().map((m) => m.file);
+  assert.equal(new Set(files).size, files.length);
+  assert.deepEqual(runs.flat().map((m) => readFileSync(path.join(root, m.file), "utf8")), ["a1", "a2", "b1", "b2", "c1"]);
 });
 
 test("a picture dropped into a style folder is used without editing the manifest", async () => {

@@ -74,8 +74,8 @@ export const LAYOUTS: Record<LayoutId, { name: string; thumbnail: string; icon: 
   },
   pov: {
     name: "First person",
-    thumbnail: "First-person view: the camera is the player. Their own Roblox arms, their Roblox avatar hands gripping the item they hold (weapon, tool), come in large from the lower right, pointing into the scene. The target they face fills the centre, close and big. No full player body in view.",
-    icon: "First-person view: the player's Roblox avatar hand gripping the held item, large in one lower corner, the target filling the rest of the square.",
+    thumbnail: "First-person view: the camera is the player. Their own Roblox arms come in large from the lower right, pointing into the scene, their Roblox avatar hands holding the item if they hold one (weapon, tool) or doing the action. The target they face fills the centre, close and big. No full player body in view.",
+    icon: "First-person view: the player's Roblox avatar hand, holding the item if there is one, large in one lower corner, the target filling the rest of the square.",
   },
   "icon-face": {
     name: "Character close-up",
@@ -126,8 +126,10 @@ const HAND_PRESENT = "Every arm in view ends in its hand, a separate shape from 
  *  one: "the same on both hands" wasn't enough once the two arms did different things. */
 export const SAME_HANDS = "A character's two hands are the same model whatever each arm is doing: a raised, waving or pointing arm ends exactly as the lowered or resting one does, never an open hand, a thumb or fingers on one arm and a plain block on the other.";
 /** First person digging through a pile of hard drives came out with white gloved hands with fingers: with no one in
- *  the cast, the camera's own hands weren't read as avatar hands, and "sift through" read as finger work. */
-export const WHOLE_HAND = "Digging, grabbing, sifting, scooping, pushing and carrying are done with that whole rounded hand, never with fingers. In first person the player's own two hands are exactly these Roblox hands too, however close and big they are.";
+ *  the cast, the camera's own hands weren't read as avatar hands, and "sift through" read as finger work. Once that
+ *  was fixed, the same idea still grew knuckled glove hands: a hand that big and close gets detailed, so it is told to
+ *  stay as plain as it is at a distance (naming the knuckles to avoid made more of them). */
+export const WHOLE_HAND = "Digging, grabbing, sifting, scooping, pushing and carrying are done with that whole rounded hand, never with fingers. In first person the player's own two hands are exactly these Roblox hands too: close to the camera a hand is only bigger, never more detailed, the same smooth, plain piece it is at a distance.";
 /** `player`: how many of the player's pictures show characters (they keep their own hands). `sheet`: a character
  *  sheet is attached, whose hand is the hand. */
 export function handsRule(player: number, gloves = false, noob = false, sheet = false): string {
