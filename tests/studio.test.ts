@@ -113,6 +113,12 @@ test("a versus of named characters never adds the bacon-hair boy", () => {
   assert.ok(castProblem(brief, "knight vs wizard"));
 });
 
+test("first person only when the idea asks for it", () => {
+  const brief = validBrief(plan({ layout: "pov", cast: [{ who: "classic noob", avatar: true, ref: 0, build: "male", face: "smug-grin" }] }), styleOf("cartoon"))!;
+  assert.ok(castProblem(brief, "the classic noob digging into a pile of hard drives"));
+  assert.equal(castProblem({ ...brief, cast: [] }, "shoot a dinosaur (first person point of view)"), "");
+});
+
 test("an edit that only asks for words is not drawn", () => {
   assert.deepEqual(finishEdit({ instruction: "Add the text +1 in three spots.", text: "+1", only_text: false }), { instruction: "", text: "+1", onlyText: true });
   assert.equal(finishEdit({ instruction: "Turn the egg rainbow. Everything else stays exactly as it is.", text: "", only_text: false }).instruction.startsWith("Turn the egg"), true);
