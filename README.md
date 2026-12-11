@@ -5,6 +5,8 @@ your own AI account. Type "escape the lava flood", pick a style, and get a finis
 "make it night" or "make the egg rainbow", paint over just the part to change, or swap in a picture of your own car,
 pet or item.
 
+**New here? Follow [SETUP.md](SETUP.md): seven simple steps, about 10 minutes.**
+
 <p>
 <img src="refs/cartoon/01-escape-lava-flood.jpg" width="32%" alt="Bright cartoon example: escaping a lava flood">
 <img src="refs/dramatic/02-giant-spider-dark-cave-player-holding.jpg" width="32%" alt="Dark and dramatic example: a giant spider in a cave">
@@ -42,15 +44,8 @@ never reads or stores your sign-in. Each picture costs a few cents on the APIs (
 
 ## Start
 
-Download this repository (the green **Code** button, then **Download ZIP**, or `git clone` it), unzip it, and open a
-terminal in its folder. Then:
-
-```bash
-cp .env.example .env
-```
-
-Open `.env` in any text editor and paste the keys you have (leave the others empty). If you only use a plan, skip
-this. Then:
+Step by step for Windows and Mac: [SETUP.md](SETUP.md). In short: download this repository, copy `.env.example` to
+`.env` and paste the keys you have into it (leave the others empty; skip this if you only use a plan), then run:
 
 ```bash
 npm start
