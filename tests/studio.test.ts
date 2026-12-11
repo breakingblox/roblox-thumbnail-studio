@@ -4,7 +4,7 @@ import { strict as assert } from "node:assert";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { screenText, brandWarning, withImageSafety, IMAGE_SAFETY_RULES } from "../src/safety.ts";
-import { STYLE_IDS, imagePrompt, styleOf, validBrief, type ShotBrief } from "../src/styles.ts";
+import { STYLE_IDS, imagePrompt, styleOf, validBrief } from "../src/styles.ts";
 import { shortPrompt } from "../src/short-prompt.ts";
 import { briefSchema, finishBrief, finishEdit, instructions, castProblem } from "../src/planner.ts";
 import { editPrompt } from "../src/edit-prompt.ts";

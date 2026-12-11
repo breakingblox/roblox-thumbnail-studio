@@ -97,10 +97,9 @@ export const LAYOUTS: Record<LayoutId, { name: string; thumbnail: string; icon: 
 export const SKIN_RULE = "SKIN: Generic players have classic white Roblox skin. A character based on a real person, or given a skin tone, has that real skin tone evenly on the whole head, face and hands (a Black person has brown skin, never a white face under dark hair), not the examples' skin colour. Coloured light (fire, neon, rim light, spotlights) only tints the edges: the face and body keep that skin tone.";
 
 // Hands. Words for the hand's shape get exaggerated by image models ("a C" came back as wrench claws, "block" as
-// cubes), and a list of shapes to avoid makes those shapes more likely. So the shape is only ever "small, thick,
-// rounded"; hands close together merge, so the two hands keep clear space between them; and a pointing or presenting
-// pose grows a finger, so a gesture is the whole arm.
-const HANDS_SHAPE = "the Roblox avatar hand as the style examples draw it: small, thick and rounded, smooth plastic about as wide as the forearm (barely wider) and about half as wide as the head, the same shape and size on both hands of every character, in the character's skin colour. Holding something, it wraps round the handle. Resting on something flat (a keyboard, a table, a button), it lies there as one rounded shape. A gesture toward something is the whole arm stretched out with this hand at its end. A character's two hands stay apart, each with clear space round it; when the scene truly needs them together (clapping), each is still one whole, separate hand, and they only touch";
+// cubes), and a list of shapes to avoid makes those shapes more likely. So the house hand is only ever "small, thick,
+// rounded", and the anime styles' hand is the one their examples draw; hands close together merge, so the two hands
+// keep clear space between them; and a pointing or presenting pose grows a finger, so a gesture is the whole arm.
 /** Edits of a finished picture: its characters' hands stay as they are. */
 export const KEEP_HANDS_RULE = "HANDS: keep every character's hand shapes and poses exactly as they are in the first image (a character that gets a new finish has it on its hands too, same shape). If a hand must be drawn again, draw it like the other hands in the first image: the same small, thick, rounded Roblox avatar hand, the same size, wrapped round the handle of anything it holds.";
 /** Edits: what the instruction doesn't change keeps its look ("pink potions" must not turn the whole room pink). */
@@ -153,7 +152,6 @@ export function handsRule(player: number, gloves = false, noob = false, sheet = 
   if (fingers) return `HANDS: every Roblox character has ${FINGER_HAND}. ${SAME_HANDS} ${FINGER_CLOSE} ${FINGER_FIST} ${HAND_PRESENT} ${WHOLE_ARMS} A hand that holds something wraps round its handle; a character's two hands stay apart.${blocky}${glove}${own}`;
   return `HANDS: every Roblox character has the Roblox avatar hand the style examples show: small, thick and rounded, smooth plastic about as wide as the forearm, the same on both hands, in the character's skin colour. ${SAME_HANDS} ${WHOLE_HAND} ${FIST} ${HAND_PRESENT} ${WHOLE_ARMS} A hand that holds something wraps round its handle; a character's two hands stay apart.${blocky}${glove}${own}`;
 }
-export const HANDS_SHAPE_TEXT = HANDS_SHAPE;
 
 /** When the cast is the idea's own characters (no starter avatar): only they are drawn, never the examples' hero. */
 export const ONLY_CAST_RULE = "ONLY THESE CHARACTERS: the Roblox characters in the picture are exactly the ones SCENE and CAST name. Never add the bacon-hair boy, the red-haired girl, a noob or any other player from the style examples.";
@@ -165,7 +163,6 @@ export const CREATURE_FACES_RULE = "ANIMALS AND CREATURES: face decals are only 
 
 // Ground. Image models are weak at regular patterns: studs come out in mixed sizes, in broken perspective, and
 // scattered over grass. A baseplate is one clean studded plate; every other ground has no studs at all.
-export const ON_BASEPLATE = /baseplate|\bstud(s|ded)?\b|\bplain green (ground|floor|plate)\b/i;
 export const GROUND_RULE = "GROUND: A Roblox baseplate is one smooth plastic plate in a single flat colour (usually bright green) covered edge to edge by an even grid of identical small, low-contrast square studs with soft bevelled edges, in the plate's own colour: same size, same spacing, in straight rows that shrink evenly with perspective toward the horizon. Never grass blades, dirt, noise or blotches on it, and never studs mixed with grass. Grass, sand, water, roads and floors have no studs at all. Only use a baseplate when the scene is set on one. Its studs are never smoothed away, blurred out or left as tiny detail to drop: a softly blurred background, \"little fine detail\" and \"avoid tiny details\" never apply to them.";
 
 // Logos are never drawn. Naming a team or brand makes image models paint its real emblems, so only colours stay.
