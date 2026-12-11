@@ -27,7 +27,7 @@ const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 const STYLE_LIST = STYLES.map((s) => `${s.id} (${s.label})`).join(", ");
 const NO_TEXT = "Pictures never contain words: a title, price or \"+1\" comes back as text to add in the studio's Text tab (npm start) or any editor.";
-const NO_PAINTER = `No image maker is set up, so the studio can't draw. Add a Gemini key (GEMINI_API_KEY) or an OpenAI key (OPENAI_API_KEY) to ${path.join(ROOT, ".env")}, or install Codex CLI and sign in, then quit Claude Desktop and open it again.`;
+const NO_PAINTER = `No image maker is set up, so the studio can't draw. Add a Gemini key (GEMINI_API_KEY), or an OpenAI key (OPENAI_API_KEY) as a backup, to ${path.join(ROOT, ".env")}, then quit Claude Desktop and open it again.`;
 
 const own = { type: "array", items: { type: "string" }, maxItems: 4, description: "Full paths of the player's own pictures to put in the shot: their characters, vehicles or places (up to 4)." };
 const TOOLS = [

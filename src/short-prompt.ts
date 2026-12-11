@@ -4,7 +4,7 @@
 // shrink him. So: the idea, the planned scene in a few lines, what each attached picture is, the house rules, a few
 // guard lines, and the content rules.
 import { IMAGE_SAFETY_RULES } from "./safety.ts";
-import { FACES, FACE_DECAL_RULE, SAME_HANDS, WHOLE_HAND, GROUND_RULE, INSIDE_RULE, INSIDE_VEHICLE, LAYOUTS, NAMED_THINGS, NO_LOGOS, RIDE_RULE, RIDING, SKIN_RULE, STRUCTURE_RULE, STYLE_FIXED_RULE, playerPictureLines, type Kind, type ShotBrief, type StylePack } from "./styles.ts";
+import { FACES, FACE_DECAL_RULE, FINGER_CLOSE, FINGER_FIST, FINGER_HAND, FIST, SAME_HANDS, WHOLE_ARMS, WHOLE_HAND, GROUND_RULE, INSIDE_RULE, INSIDE_VEHICLE, LAYOUTS, NAMED_THINGS, NO_LOGOS, RIDE_RULE, RIDING, SKIN_RULE, STRUCTURE_RULE, STYLE_FIXED_RULE, playerPictureLines, type Kind, type ShotBrief, type StylePack } from "./styles.ts";
 import { noOverlay } from "./text.ts";
 
 const sentence = (s: string) => noOverlay(s).replace(/[.\s]+$/, "");
@@ -61,7 +61,11 @@ export const RIDER_RULE = "The one exception: a character the scene puts in or o
 /** Nothing in a new picture may look taken from a style picture: every thumbnail has its own props and places. */
 export const NEW_DESIGNS_RULE = "NEW DESIGNS: the style pictures show how to render, never what to draw. Every prop, building, vehicle, creature and place in this picture is a new design of its own. Where the scene needs something a style picture also shows (a vault, a boat, a tree, a pile of cash, a room), draw a clearly different one, with its own shape, parts, colours and angle, never a copy or a near-copy of theirs. The layout and the camera are this shot's own too.";
 const CAST_ONLY = "Only the characters the idea and the scene name: no extra people, no crowd, no second copy of the main character. Each has two arms and two hands; a hand holds at most one thing.";
-export const PLAIN_HANDS_RULE = `HANDS: a Roblox avatar's hand has no fingers and no thumb: it is one small, thick, rounded shape about as wide as the forearm, in the skin colour, the same on both arms. ${SAME_HANDS} ${WHOLE_HAND} It never points, waves or makes a finger gesture: where the idea says pointing or waving, the whole arm does it and the hand stays that closed, rounded shape.`;
+export const PLAIN_HANDS_RULE = `HANDS: a Roblox avatar's hand has no fingers and no thumb: it is one small, thick, rounded shape about as wide as the forearm, in the skin colour, the same on both arms. ${SAME_HANDS} ${WHOLE_HAND} ${FIST} It never points, waves or makes a finger gesture: where the idea says pointing or waving, the whole arm does it and the hand stays that closed, rounded shape. ${WHOLE_ARMS}`;
+/** The anime styles' hands: chunky fingers, as their examples draw them. */
+export const FINGER_HANDS_RULE = `HANDS: every Roblox character has ${FINGER_HAND}. ${SAME_HANDS} ${FINGER_CLOSE} ${FINGER_FIST} It never points, waves or makes a finger gesture: where the idea says pointing or waving, the whole arm does it. ${WHOLE_ARMS}`;
+/** One hand for the whole picture: the style's own. */
+const handsFor = (pack: StylePack) => (pack.fingers ? FINGER_HANDS_RULE : PLAIN_HANDS_RULE);
 const HURT = "Someone hurt or scared shows it in the face and the pose only: never cuts, scratches, bruises, blood or wounds.";
 export const HURT_BONES = "Someone hurt or scared shows it in the face and the pose. The broken bones the idea asks for show the cartoon X-ray way the CONTENT RULES describe (clean white cartoon bones inside a whole, smooth limb or body, a clear crack or snap, small impact stars), big enough to read at a glance: never cuts, scratches, bruises, blood or wounds.";
 /** A finished short prompt with its hurt line swapped for the broken-bones one. */
@@ -86,7 +90,7 @@ function cameraLine(brief: ShotBrief | null): string {
 export type ShortAttached = { player: number; style: number };
 
 function pictureLines(pack: StylePack, brief: ShotBrief | null, a: ShortAttached): string[] {
-  const lines = a.player ? playerPictureLines(a.player, brief?.references ?? []) : [];
+  const lines = a.player ? playerPictureLines(a.player, brief?.references ?? [], !!pack.bodies) : [];
   const from = a.player + 1, to = a.player + a.style;
   if (a.style) lines.push(`${a.style > 1 ? `Pictures ${from}-${to} are finished thumbnails` : `Picture ${from} is a finished thumbnail`} in the target art style (${pack.label}). Match their rendering, outlines, colours, lighting and level of detail, not their content: copy none of their characters, creatures, props, text or logos.`, NEW_DESIGNS_RULE);
   return lines;
@@ -101,12 +105,12 @@ function rules(kind: Kind, pack: StylePack, brief: ShotBrief | null): string[] {
     lines.push(stagingLine(kind, brief));
     if (kind !== "icon") lines.push(cameraLine(brief));
     lines.push(SKY_RULE, GROUND_COLOUR_RULE, EFFECTS_RULE, `FACES: ${pack.faces}`, FACE_DECAL_RULE);
-    if (pack.bodies) lines.push(`BODIES: ${pack.bodies}`, PLAIN_HANDS_RULE);
+    if (pack.bodies) lines.push(`BODIES: ${pack.bodies}`, handsFor(pack));
     lines.push(SKIN_RULE, STRUCTURE_RULE, CONTACT_RULE, CAST_ONLY, HURT, `${HOUSE_CLEAN_RULE}${bottom}`, REAL_COLOURS_RULE, CONTRAST_RULE, NO_TEXT, NO_LOGOS);
     return lines;
   }
   const lines = [pack.look ? `LOOK, as in the style pictures: ${pack.look}` : `LOOK: ${pack.summary} ${pack.render}`, stagingLine(kind, brief), `FACES: ${pack.faces}`, ...(pack.decalFaces ? [FACE_DECAL_RULE] : [])];
-  if (pack.bodies) lines.push(`BODIES: ${pack.bodies}`, ...(pack.decalFaces ? [PLAIN_HANDS_RULE] : []));
+  if (pack.bodies) lines.push(`BODIES: ${pack.bodies}`, handsFor(pack));
   lines.push(SKIN_RULE, GROUND_RULE, STRUCTURE_RULE, CAST_ONLY, HURT);
   lines.push(`KEEP IT CLEAN: big readable shapes, and effects only for action (a swoosh, a few flying bits), no bursts or floating icons. Avoid: ${pack.avoid}${bottom}`);
   lines.push("COLOUR: as rich and saturated as the style pictures, with strong contrast. Never pale or washed-out.", NO_TEXT, NO_LOGOS);

@@ -29,6 +29,9 @@ export type StylePack = {
   bodies: string;
   /** The style prints flat Roblox face decals, so characters wear one of FACES. */
   decalFaces?: boolean;
+  /** The style's examples draw the Roblox hand with a few chunky fingers (the anime styles): told "no fingers", a fist
+   *  came out as a smooth lump with a crease, or with fingers anyway. The house styles draw it smooth, with none. */
+  fingers?: boolean;
   /** A horror or survival style: its players are afraid of what they face. */
   fear?: boolean;
   /** The only face decals this style uses (all of FACES when unset). Any other face a plan picks is swapped. */
@@ -94,10 +97,9 @@ export const LAYOUTS: Record<LayoutId, { name: string; thumbnail: string; icon: 
 export const SKIN_RULE = "SKIN: Generic players have classic white Roblox skin. A character based on a real person, or given a skin tone, has that real skin tone evenly on the whole head, face and hands (a Black person has brown skin, never a white face under dark hair), not the examples' skin colour. Coloured light (fire, neon, rim light, spotlights) only tints the edges: the face and body keep that skin tone.";
 
 // Hands. Words for the hand's shape get exaggerated by image models ("a C" came back as wrench claws, "block" as
-// cubes), and a list of shapes to avoid makes those shapes more likely. So the shape is only ever "small, thick,
-// rounded"; hands close together merge, so the two hands keep clear space between them; and a pointing or presenting
-// pose grows a finger, so a gesture is the whole arm.
-const HANDS_SHAPE = "the Roblox avatar hand as the style examples draw it: small, thick and rounded, smooth plastic about as wide as the forearm (barely wider) and about half as wide as the head, the same shape and size on both hands of every character, in the character's skin colour. Holding something, it wraps round the handle. Resting on something flat (a keyboard, a table, a button), it lies there as one rounded shape. A gesture toward something is the whole arm stretched out with this hand at its end. A character's two hands stay apart, each with clear space round it; when the scene truly needs them together (clapping), each is still one whole, separate hand, and they only touch";
+// cubes), and a list of shapes to avoid makes those shapes more likely. So the house hand is only ever "small, thick,
+// rounded", and the anime styles' hand is the one their examples draw; hands close together merge, so the two hands
+// keep clear space between them; and a pointing or presenting pose grows a finger, so a gesture is the whole arm.
 /** Edits of a finished picture: its characters' hands stay as they are. */
 export const KEEP_HANDS_RULE = "HANDS: keep every character's hand shapes and poses exactly as they are in the first image (a character that gets a new finish has it on its hands too, same shape). If a hand must be drawn again, draw it like the other hands in the first image: the same small, thick, rounded Roblox avatar hand, the same size, wrapped round the handle of anything it holds.";
 /** Edits: what the instruction doesn't change keeps its look ("pink potions" must not turn the whole room pink). */
@@ -130,16 +132,26 @@ export const SAME_HANDS = "A character's two hands are the same model whatever e
  *  was fixed, the same idea still grew knuckled glove hands: a hand that big and close gets detailed, so it is told to
  *  stay as plain as it is at a distance (naming the knuckles to avoid made more of them). */
 export const WHOLE_HAND = "Digging, grabbing, sifting, scooping, pushing and carrying are done with that whole rounded hand, never with fingers. In first person the player's own two hands are exactly these Roblox hands too: close to the camera a hand is only bigger, never more detailed, the same smooth, plain piece it is at a distance.";
+/** An anime character from the player's own picture, punching at the camera, came out with a giant fist: human fingers
+ *  copied from the picture in some, a lumpy block with a crease down it in others, and a back arm that stopped short at
+ *  the sleeve. So the fist is named as the style's own hand, closed, and both arms are whole. */
+const FIST_SIZE = "Thrown toward the camera it is only a little bigger than the other hand and never bigger than the head, and the other arm ends in the same hand.";
+export const FIST = `A punch or a clenched fist is this same hand, closed: the same smooth, rounded piece, turned to face what it hits. ${FIST_SIZE}`;
+/** The anime styles' hand, as their examples draw it. */
+export const FINGER_HAND = "the blocky Roblox hand the style examples draw: thick and chunky, about as wide as the forearm, in the character's skin colour, with a few simple, chunky fingers drawn the way the examples draw them, the same on both hands of every character";
+export const FINGER_FIST = `A punch or a clenched fist is that hand closed, drawn the way the style examples draw fists: the chunky fingers curled in and the thumb across them, one clean fist. ${FIST_SIZE}`;
+export const FINGER_CLOSE = "In first person the player's own two hands are these same hands: close to the camera a hand is only bigger, never more detailed.";
+export const WHOLE_ARMS = "Every arm in view is whole and as long as the other: upper arm, elbow, forearm and hand. An arm bent, raised or pulled back (the arm cocked back for a punch) still shows its forearm and its hand past the sleeve, never a short stub that stops at the sleeve or the elbow.";
 /** `player`: how many of the player's pictures show characters (they keep their own hands). `sheet`: a character
  *  sheet is attached, whose hand is the hand. */
-export function handsRule(player: number, gloves = false, noob = false, sheet = false): string {
-  const own = player ? " A character taken from the player's own pictures keeps the hands shown there." : "";
+export function handsRule(player: number, gloves = false, noob = false, sheet = false, fingers = false): string {
+  const own = player ? " A character the player's own pictures show as a Roblox avatar keeps the hands shown there." : "";
   const glove = gloves ? " Gloves the scene calls for go over this hand, glove-sized, never bigger than the head." : "";
   const blocky = noob ? " The classic noob is the exception: he has no hands, his arms are plain blocks that end flat, and what he holds sits against the end of his arm." : "";
-  if (sheet) return `HANDS: every Roblox character has the Roblox avatar hand the CHARACTER SHEET shows, the same shape and size: smooth plastic in the character's skin colour, the same on both hands. ${SAME_HANDS} ${WHOLE_HAND} ${HAND_PRESENT} A hand that holds something has the handle in it; a character's two hands stay apart.${blocky}${glove}${own}`;
-  return `HANDS: every Roblox character has the Roblox avatar hand the style examples show: small, thick and rounded, smooth plastic about as wide as the forearm, the same on both hands, in the character's skin colour. ${SAME_HANDS} ${WHOLE_HAND} ${HAND_PRESENT} A hand that holds something wraps round its handle; a character's two hands stay apart.${blocky}${glove}${own}`;
+  if (sheet) return `HANDS: every Roblox character has the Roblox avatar hand the CHARACTER SHEET shows, the same shape and size: smooth plastic in the character's skin colour, the same on both hands. ${SAME_HANDS} ${WHOLE_HAND} ${FIST} ${HAND_PRESENT} ${WHOLE_ARMS} A hand that holds something has the handle in it; a character's two hands stay apart.${blocky}${glove}${own}`;
+  if (fingers) return `HANDS: every Roblox character has ${FINGER_HAND}. ${SAME_HANDS} ${FINGER_CLOSE} ${FINGER_FIST} ${HAND_PRESENT} ${WHOLE_ARMS} A hand that holds something wraps round its handle; a character's two hands stay apart.${blocky}${glove}${own}`;
+  return `HANDS: every Roblox character has the Roblox avatar hand the style examples show: small, thick and rounded, smooth plastic about as wide as the forearm, the same on both hands, in the character's skin colour. ${SAME_HANDS} ${WHOLE_HAND} ${FIST} ${HAND_PRESENT} ${WHOLE_ARMS} A hand that holds something wraps round its handle; a character's two hands stay apart.${blocky}${glove}${own}`;
 }
-export const HANDS_SHAPE_TEXT = HANDS_SHAPE;
 
 /** When the cast is the idea's own characters (no starter avatar): only they are drawn, never the examples' hero. */
 export const ONLY_CAST_RULE = "ONLY THESE CHARACTERS: the Roblox characters in the picture are exactly the ones SCENE and CAST name. Never add the bacon-hair boy, the red-haired girl, a noob or any other player from the style examples.";
@@ -151,7 +163,6 @@ export const CREATURE_FACES_RULE = "ANIMALS AND CREATURES: face decals are only 
 
 // Ground. Image models are weak at regular patterns: studs come out in mixed sizes, in broken perspective, and
 // scattered over grass. A baseplate is one clean studded plate; every other ground has no studs at all.
-export const ON_BASEPLATE = /baseplate|\bstud(s|ded)?\b|\bplain green (ground|floor|plate)\b/i;
 export const GROUND_RULE = "GROUND: A Roblox baseplate is one smooth plastic plate in a single flat colour (usually bright green) covered edge to edge by an even grid of identical small, low-contrast square studs with soft bevelled edges, in the plate's own colour: same size, same spacing, in straight rows that shrink evenly with perspective toward the horizon. Never grass blades, dirt, noise or blotches on it, and never studs mixed with grass. Grass, sand, water, roads and floors have no studs at all. Only use a baseplate when the scene is set on one. Its studs are never smoothed away, blurred out or left as tiny detail to drop: a softly blurred background, \"little fine detail\" and \"avoid tiny details\" never apply to them.";
 
 // Logos are never drawn. Naming a team or brand makes image models paint its real emblems, so only colours stay.
@@ -223,6 +234,7 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
     background: "Manga speed-line burst, a simple arena, stadium or beach.",
     faces: "Anime-style faces on Roblox heads: big expressive anime eyes and simple mouths, drawn flat, as in the examples. No realistic features.",
     bodies: `Roblox avatar bodies under the anime styling: ${ROBLOX_HEAD} under the hair, a rectangular torso, ${ROBLOX_LIMBS}, and the hands from the HANDS rule.`,
+    fingers: true,
     title: "Rainbow or white letters with a thick black outline.",
     avoid: "A painted 2D look, realistic humans, copying existing anime characters.",
     layouts: ["center-object", "hero-left", "versus", "chase", "pov"],
@@ -238,7 +250,8 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
     characters: "Original anime-styled heroes and monsters with intense expressions. Never a recognisable existing character.",
     background: "Smoke, embers, energy explosions, temples, moonlit or stormy skies.",
     faces: "Painted anime faces as in the examples: sharp anime eyes, clean line work, intense but stylised.",
-    bodies: `Roblox avatar bodies painted in anime style (the examples set the painting style, not the arm thickness): ${ROBLOX_HEAD}, a rectangular torso and ${ROBLOX_LIMBS}.`,
+    bodies: `Roblox avatar bodies painted in anime style (the examples set the painting style, not the arm thickness): ${ROBLOX_HEAD}, a rectangular torso, ${ROBLOX_LIMBS}, and the hands from the HANDS rule.`,
+    fingers: true,
     title: "Ornate, glossy logo-style lettering with a bevel and glow.",
     avoid: "A 3D plastic look, flat colours, copying existing anime characters or game logos.",
     layouts: ["versus", "hero-left", "center-object"],
@@ -257,6 +270,7 @@ export const STYLE_PACKS: Record<StyleId, StylePack> = {
     background: "Mostly the plain Roblox world: cyan sky, soft clouds, a grey studded baseplate stretching away. For a close-up, a burst of dark energy or a split with a coloured slash.",
     faces: "Anime faces drawn on the Roblox head: big expressive eyes with pupils and highlights, bold brows, an open shouting mouth with teeth, a confident smirk or a wide shocked stare. Warm peach skin, never grey or plastic white.",
     bodies: `Roblox avatar bodies, drawn: ${ROBLOX_HEAD} under the hair, a rectangular torso, ${ROBLOX_LIMBS}, and the hands from the HANDS rule.`,
+    fingers: true,
     title: "Chunky white or yellow letters with a thick black outline and a drop shadow.",
     avoid: "A 3D plastic render, realistic people, dull or murky colours, gore, copying existing anime characters or their signature looks.",
     layouts: ["hero-left", "reaction", "center-object", "versus", "pov"],
@@ -349,7 +363,9 @@ export type Build = "male" | "female";
 export type CastMember = { who: string; build: Build; face: FaceId | "none"; ref?: number };
 export type RefKind = "character" | "vehicle" | "object" | "place" | "style";
 export const REF_KINDS: RefKind[] = ["character", "vehicle", "object", "place", "style"];
-export type RefNote = { what: RefKind; describe: string };
+/** `becomesAvatar`: a person or humanoid character the picture shows in another look (anime or cartoon art, a photo),
+ *  who becomes a Roblox avatar in the shot. Unset when the plan didn't say (an older plan, or one written by hand). */
+export type RefNote = { what: RefKind; describe: string; becomesAvatar?: boolean };
 export const MAX_CAST = 4;
 export type Avatars = "none" | "boy" | "girl" | "both";
 export const AVATARS: Avatars[] = ["none", "boy", "girl", "both"];
@@ -440,7 +456,8 @@ export function validBrief(v: unknown, pack: StylePack): ShotBrief | null {
     const x = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
     const what = REF_KINDS.includes(x.what as RefKind) ? (x.what as RefKind) : null;
     const describe = typeof x.describe === "string" ? x.describe.trim().slice(0, 160) : "";
-    return what && describe ? [{ what, describe }] : [];
+    const becomes = typeof x.becomes_avatar === "boolean" ? { becomesAvatar: what === "character" && x.becomes_avatar } : {};
+    return what && describe ? [{ what, describe, ...becomes }] : [];
   }).slice(0, 4);
   // A character comes from one of the player's pictures only when that picture shows a character.
   brief.cast = brief.cast.map((c) => {
@@ -494,23 +511,34 @@ const noText = (scene: string) => {
 export const overlayText = (request: string, brief: ShotBrief | null): string => brief?.overlay || overlayTokens(request).join(" ");
 const titleRoom = (kind: Kind) => `A title will be added later: keep the ${kind === "icon" ? "top fifth" : "top quarter"} free of faces and important detail.`;
 
-/** The player's own pictures, one line each for what it is. */
-export function playerPictureLines(count: number, notes: RefNote[]): string[] {
+/** A character from the player's picture that isn't a Roblox avatar becomes one: who they are carries over, the body and
+ *  hands don't. Kept "exactly as shown", an anime character's fingers met the Roblox body and every picture mixed the
+ *  two its own way. */
+const KEEP_CHARACTER = "Draw this character exactly as shown: same body, arms, hands, face, hair, skin and clothes. The BODIES, FACES and HANDS rules below are for the other characters.";
+const TO_AVATAR = "That picture is not a Roblox avatar: here this character becomes one. Keep everything that makes them who they are, exactly: face, eyes, hair, skin, clothes, colours and accessories. Their body, arms and hands are not taken from the picture: they follow the BODIES and HANDS rules below like every other character's, so both hands are this style's Roblox hand from HANDS, never the hands drawn in the picture.";
+const UNSURE = "If it shows a Roblox avatar, draw them exactly as shown: same body, arms, hands, face, hair, skin and clothes. If it shows them any other way (anime or cartoon art, a drawing, a photo), they become a Roblox avatar here: their face, eyes, hair, skin, clothes, colours and accessories carry over exactly, and their body, arms and hands follow the BODIES and HANDS rules below like every other character's, never the hands drawn in the picture.";
+const EITHER = "A character shown there as a Roblox avatar keeps their own body, arms, hands and face. A person or character shown any other way (anime or cartoon art, a drawing, a photo) becomes a Roblox avatar here: their face, hair, skin, clothes, colours and accessories carry over exactly, and their body, arms and hands follow the BODIES and HANDS rules below, never the hands drawn in the picture. Otherwise the BODIES, FACES and HANDS rules are for the other characters.";
+
+/** The player's own pictures, one line each for what it is. `avatars`: the style draws Roblox avatar bodies. */
+export function playerPictureLines(count: number, notes: RefNote[], avatars = true): string[] {
+  const character = (n: RefNote) => !avatars || n.becomesAvatar === false ? KEEP_CHARACTER : n.becomesAvatar ? TO_AVATAR : UNSURE;
   const use: Record<RefKind, string> = {
-    character: "Draw this character exactly as shown: same body, arms, hands, face, hair, skin and clothes. The BODIES, FACES and HANDS rules below are for the other characters.",
+    character: "",
     vehicle: "It is in the scene as shown, with the same shape, parts and colours (driven by the characters when the scene is a race or a drive).",
     object: "It is in the scene as shown, with the same shape and colours.",
     place: "The setting looks like this place.",
     style: "Use its colours and mood, not its content.",
   };
-  if (notes.length >= count) return notes.slice(0, count).map((n, i) => `PICTURE ${i + 1} (the player's own reference): ${n.describe}. ${use[n.what]}`);
-  return [`${count > 1 ? `Pictures 1-${count} are` : "Picture 1 is"} the player's own reference${count > 1 ? "s" : ""}: use what they show (characters, vehicles, objects, places) with their own shapes and colours. A character from them keeps their own body, arms, hands and face; the BODIES, FACES and HANDS rules below are for everyone else.`];
+  if (notes.length >= count) return notes.slice(0, count).map((n, i) => `PICTURE ${i + 1} (the player's own reference): ${n.describe}. ${n.what === "character" ? character(n) : use[n.what]}`);
+  const who = avatars ? EITHER : "A character from them keeps their own body, arms, hands and face; the BODIES, FACES and HANDS rules below are for everyone else.";
+  return [`${count > 1 ? `Pictures 1-${count} are` : "Picture 1 is"} the player's own reference${count > 1 ? "s" : ""}: use what they show (characters, vehicles, objects, places) with their own shapes and colours. ${who}`];
 }
 
 /** Each cast member's face, in words. */
-export function castLines(cast: CastMember[]): string[] {
+export function castLines(cast: CastMember[], notes: RefNote[] = []): string[] {
   if (!cast.some((c) => c.face !== "none" || c.ref)) return [];
   const who = cast.map((c) => {
+    if (c.ref && notes[c.ref - 1]?.becomesAvatar) return `${c.who}: the player's picture ${c.ref} made a Roblox avatar (their own face, hair, skin, clothes and colours on a Roblox body with Roblox hands)`;
     if (c.ref) return `${c.who}: exactly as in the player's picture ${c.ref} (their own body, face, hair, skin and clothes)`;
     const look = c.face !== "none" ? FACES.find((f) => f.id === c.face)!.look : "";
     return look ? `${c.who}: face: ${look}` : c.who;
@@ -545,7 +573,7 @@ export function imagePrompt(kind: Kind, pack: StylePack, request: string, brief:
   } else {
     lines.push(styleBlock(pack));
   }
-  if (a.player) lines.push(...playerPictureLines(a.player, brief?.references ?? []));
+  if (a.player) lines.push(...playerPictureLines(a.player, brief?.references ?? [], !!pack.bodies));
   sheets.forEach((who, i) => {
     const boy = who === "boy";
     const keep = pack.bodies ? "Copy its body, its arms, its hands, its hair shape and its clothes and their colours exactly" : "Keep its hair shape, clothes and their colours";
@@ -564,9 +592,9 @@ export function imagePrompt(kind: Kind, pack: StylePack, request: string, brief:
     const noob = !!brief.cast?.some((c) => !c.ref && isNoob(c));
     if (a.style.length && pack.bodies) lines.push(`BODIES: ${pack.bodies}${noob ? NOOB_BODY_RULE : ""}`);
     lines.push(SKIN_RULE);
-    const ownHands = brief.references && brief.references.length >= a.player ? brief.references.slice(0, a.player).filter((r) => r.what === "character").length : a.player;
-    lines.push(handsRule(ownHands, GLOVES.test(`${request} ${brief.subject} ${brief.action} ${brief.extras}`), noob, sheets.length > 0));
-    lines.push(...castLines(brief.cast || []));
+    const ownHands = brief.references && brief.references.length >= a.player ? brief.references.slice(0, a.player).filter((r) => r.what === "character" && !r.becomesAvatar).length : a.player;
+    lines.push(handsRule(ownHands, GLOVES.test(`${request} ${brief.subject} ${brief.action} ${brief.extras}`), noob, sheets.length > 0, pack.fingers));
+    lines.push(...castLines(brief.cast || [], brief.references));
     lines.push(GROUND_RULE);
     lines.push(STRUCTURE_RULE);
     const layout = LAYOUTS[brief.layout] || LAYOUTS[pack.layouts[0]];
@@ -586,7 +614,7 @@ export function imagePrompt(kind: Kind, pack: StylePack, request: string, brief:
     if (a.style.length) lines.push(STYLE_FIXED_RULE, `FACES: ${pack.faces}`);
     if (pack.decalFaces) lines.push(FACE_DECAL_RULE, CREATURE_FACES_RULE);
     if (a.style.length && pack.bodies) lines.push(`BODIES: ${pack.bodies}`);
-    lines.push(SKIN_RULE, handsRule(a.player, GLOVES.test(request), false, sheets.length > 0), GROUND_RULE, STRUCTURE_RULE);
+    lines.push(SKIN_RULE, handsRule(a.player, GLOVES.test(request), false, sheets.length > 0, pack.fingers), GROUND_RULE, STRUCTURE_RULE);
     lines.push(`COMPOSITION: one clear subject, big and close, ${kind === "icon" ? "filling the square" : "with room around it for the scene"}; arrange it the way the request describes.`);
     lines.push(NO_TEXT);
   }

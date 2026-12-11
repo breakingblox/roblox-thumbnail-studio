@@ -55,10 +55,11 @@ export function setup(refresh = false): Setup {
     const v = (process.env[name] || "").trim() as T;
     return v && list.some((c) => c.id === v && c.ready) ? v : fallback;
   };
-  // Gemini makes new pictures (fuller and livelier); GPT makes changes (it keeps the rest of the picture closest).
-  const brain = want("BRAIN", brains, ready(brains, ["claude", "openai", "gemini", "claude-cli", "codex-cli", "gemini-cli", "none"]));
+  // Gemini does everything when its key is there: one key, about 6 cents a picture, and side by side its plans and
+  // changes came close to OpenAI's. An OpenAI key is the backup. The rest work but aren't offered to users.
+  const brain = want("BRAIN", brains, ready(brains, ["gemini", "openai", "claude", "claude-cli", "codex-cli", "gemini-cli", "none"]));
   const newPainter = want("NEW_PAINTER", painters, ready(painters, ["gemini", "openai", "codex-cli", "handoff"]));
-  const editPainter = want("EDIT_PAINTER", painters, ready(painters, ["openai", "gemini", "codex-cli", "handoff"]));
+  const editPainter = want("EDIT_PAINTER", painters, ready(painters, ["gemini", "openai", "codex-cli", "handoff"]));
   return { brains, painters, defaults: { brain, newPainter, editPainter } };
 }
 

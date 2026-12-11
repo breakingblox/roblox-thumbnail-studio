@@ -49,7 +49,8 @@ async function loadSetup() {
   const s = await (await fetch("/api/setup")).json();
   const fill = (select, list, chosen) => {
     select.innerHTML = "";
-    for (const c of list) {
+    // People are offered Gemini and OpenAI (and no planner); the others still work, but show only when they're the pick.
+    for (const c of list.filter((c) => ["gemini", "openai", "none"].includes(c.id) || c.id === chosen)) {
       const o = document.createElement("option");
       o.value = c.id; o.textContent = c.ready ? c.label : `${c.label} (${c.why})`; o.disabled = !c.ready; o.selected = c.id === chosen;
       select.append(o);
@@ -61,7 +62,7 @@ async function loadSetup() {
   const keyless = !s.painters.some((p) => p.ready && p.id !== "handoff");
   $("setupHint").textContent = keyless
     ? "No image maker is set up, so you'll get a prompt and pictures to paste into the ChatGPT or Gemini app. Add a key to .env (see the README) to make pictures right here."
-    : "Gemini makes new pictures best; GPT Image makes changes best. Keys and models live in .env.";
+    : "Gemini plans, makes and changes pictures; an OpenAI key is the backup. Keys and models live in .env.";
   if (keyless) { $("setup").hidden = false; $("setupBtn").setAttribute("aria-expanded", "true"); }
   $("styles").innerHTML = s.styles.map((st, i) => `<label title="${st.summary.replace(/"/g, "&quot;")}"><input type="radio" name="style" value="${st.id}" ${i === 0 ? "checked" : ""}><span>${st.label}</span></label>`).join("");
 }

@@ -5,6 +5,8 @@ your own AI account. Type "escape the lava flood", pick a style, and get a finis
 "make it night" or "make the egg rainbow", paint over just the part to change, or swap in a picture of your own car,
 pet or item.
 
+**New here? Follow [SETUP.md](SETUP.md): seven simple steps, about 10 minutes.**
+
 <p>
 <img src="refs/cartoon/01-escape-lava-flood.jpg" width="32%" alt="Bright cartoon example: escaping a lava flood">
 <img src="refs/dramatic/02-giant-spider-dark-cave-player-holding.jpg" width="32%" alt="Dark and dramatic example: a giant spider in a cave">
@@ -22,35 +24,16 @@ pet or item.
 ## What you need
 
 - [Node.js](https://nodejs.org) 22.18 or newer (nothing else to install).
-- **One** AI account. One is enough: it plans, draws and changes pictures on its own.
-
-| Pick one | What to do |
-|---|---|
-| **Gemini API key** (recommended) | Get a key at [Google AI Studio](https://aistudio.google.com/apikey) and turn on billing (the free tier can't make pictures). |
-| **OpenAI API key** | Get a key at [platform.openai.com](https://platform.openai.com/api-keys). It may ask you to verify your organization for images. |
-| **ChatGPT plan** (Plus or higher), no key | Install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`. Pictures count toward your Codex limits. |
-
-Optional extras:
-- **Both a Gemini and an OpenAI key** gives the best results: Gemini makes new pictures (livelier), and GPT makes
-  changes (it keeps the rest of the picture closest). The studio picks this on its own when both keys are there.
-- **A Claude key, Claude Code (Claude plan) or Gemini CLI (Google account)** can plan the shot, but they can't draw.
-  With only one of these, the studio gives you a prompt and pictures to paste into the ChatGPT or Gemini app, and you
-  bring the result back in.
-
-Claude Code and Gemini CLI are run exactly as you would run them yourself, signed in with your own account; the studio
-never reads or stores your sign-in. Each picture costs a few cents on the APIs (see each provider's pricing page).
+- A **Gemini API key**: get one at [Google AI Studio](https://aistudio.google.com/apikey) and turn on billing (the
+  free tier can't make pictures). It plans, makes and changes pictures on its own, for about 6 cents a picture.
+- Optional: an **OpenAI API key** as a backup, from [platform.openai.com](https://platform.openai.com/api-keys) (it may
+  ask you to verify your organization for images). The studio uses it when there's no Gemini key, you can pick it in
+  "AI settings", and it adds a free safety check of every finished picture.
 
 ## Start
 
-Download this repository (the green **Code** button, then **Download ZIP**, or `git clone` it), unzip it, and open a
-terminal in its folder. Then:
-
-```bash
-cp .env.example .env
-```
-
-Open `.env` in any text editor and paste the keys you have (leave the others empty). If you only use a plan, skip
-this. Then:
+Step by step for Windows and Mac: [SETUP.md](SETUP.md). In short: download this repository, copy `.env.example` to
+`.env` and paste the keys you have into it (leave the others empty; skip this if you only use a plan), then run:
 
 ```bash
 npm start
@@ -63,7 +46,9 @@ image maker. The studio only listens on your own computer.
 
 1. **Make:** type your idea, pick a style (Bright cartoon, Dark and dramatic, Anime 3D, Anime art, Anime cartoon, Cute pets) and press
    **Make it**. Under *More options*: icon instead of thumbnail, how many, and your own pictures (your characters, cars
-   or places to put in the shot).
+   or places to put in the shot). A Roblox avatar in your picture is drawn as it is. A character drawn any other way
+   (anime art, a sketch, a photo) becomes a Roblox avatar: their face, hair, clothes and colours carry over, with the
+   style's own Roblox body and hands.
 2. **Change:** say what should change and press **Change it**. Under *More options*:
    - **Only change an area:** paint over the part to change. Everything outside it is put back exactly.
    - **Swap in a picture:** choose a picture of your thing and name it ("my red sports car"). It replaces the matching
@@ -94,9 +79,8 @@ Settings > Developer > Edit Config. Previews use what your computer already has 
 ## Using it from your AI agent
 
 Open this folder in **Claude Code**, **Codex** or **Gemini CLI** and ask: *"make a thumbnail of a noob escaping a
-tsunami"*. The agent follows `AGENTS.md`: on a plan with no keys, the agent plans the shot itself (on your plan), and
-then makes the picture with an image key, with Codex's image tool, or gives you the prompt to paste. Claude Code shows
-the picture in the chat. In Claude Code on the web or in the Claude app, Gemini and OpenAI services connected to the
+tsunami"*. The agent follows `AGENTS.md` and makes the picture with your Gemini key. Claude Code shows the picture in
+the chat. In Claude Code on the web or in the Claude app, Gemini and OpenAI services connected to the
 session work too: Claude sets the studio up for them.
 
 ## Command line
