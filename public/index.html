@@ -13,12 +13,21 @@
 </header>
 
 <section class="setup" id="setup" hidden>
+  <form class="keys" id="keyForm" autocomplete="off">
+    <label>Gemini key <small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one here</a></small>
+      <input type="password" id="geminiKey" spellcheck="false" autocomplete="off" placeholder="Paste your Gemini key">
+    </label>
+    <label>OpenAI key <small>optional backup</small>
+      <input type="password" id="openaiKey" spellcheck="false" autocomplete="off" placeholder="Paste your OpenAI key">
+    </label>
+    <button class="primary small" type="submit">Save</button>
+  </form>
+  <p class="hint" id="setupHint"></p>
   <div class="setup-grid">
     <label>Planner <small>plans the shot</small><select id="brain"></select></label>
     <label>New pictures<select id="newPainter"></select></label>
     <label>Changes<select id="editPainter"></select></label>
   </div>
-  <p class="hint" id="setupHint"></p>
 </section>
 
 <main class="layout">

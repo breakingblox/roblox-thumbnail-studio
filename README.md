@@ -5,7 +5,7 @@ your own AI account. Type "escape the lava flood", pick a style, and get a finis
 "make it night" or "make the egg rainbow", paint over just the part to change, or swap in a picture of your own car,
 pet or item.
 
-**New here? Follow [SETUP.md](SETUP.md): seven simple steps, about 10 minutes.**
+**New here? Follow [SETUP.md](SETUP.md): five steps, about 5 minutes, no terminal.**
 
 <p>
 <img src="refs/cartoon/01-escape-lava-flood.jpg" width="32%" alt="Bright cartoon example: escaping a lava flood">
@@ -32,15 +32,12 @@ pet or item.
 
 ## Start
 
-Step by step for Windows and Mac: [SETUP.md](SETUP.md). In short: download this repository, copy `.env.example` to
-`.env` and paste the keys you have into it (leave the others empty; skip this if you only use a plan), then run:
+Step by step for Windows and Mac: [SETUP.md](SETUP.md). In short: download this repository and double-click
+`Start-Windows` or `Start-Mac`. The studio opens at **http://localhost:4321**; paste your Gemini key into the box at the
+top and press Save. It's saved in `.env` on your computer. From a terminal, `npm start` does the same.
 
-```bash
-npm start
-```
-
-Open **http://localhost:4321**. "AI settings" at the top shows what's set up and lets you pick a different planner or
-image maker. The studio only listens on your own computer.
+"AI settings" at the top holds your keys and lets you pick a different planner or image maker. The studio only listens
+on your own computer.
 
 ## Using the studio
 
@@ -108,7 +105,7 @@ New pictures copy the look of the example thumbnails. To make them look like you
    you made or have the rights to, and nothing that isn't safe for 13-year-olds.
 2. Put them in `my-refs/` in a folder named after the style closest to them: `my-refs/cartoon`, `my-refs/dramatic`,
    `my-refs/anime-3d`, `my-refs/anime-art`, `my-refs/anime-cartoon` or `my-refs/cute`.
-3. Restart the studio (`npm start`) and pick that style.
+3. Restart the studio (close its window and double-click the start file again) and pick that style.
 
 Your pictures then replace the built-in examples for that style, and new pictures copy their look (drawing style,
 colours, effects, faces). `my-refs/` is ignored by Git, so your pictures stay on your computer. Name files after what

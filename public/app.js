@@ -60,12 +60,34 @@ async function loadSetup() {
   fill($("newPainter"), s.painters, s.defaults.newPainter);
   fill($("editPainter"), s.painters, s.defaults.editPainter);
   const keyless = !s.painters.some((p) => p.ready && p.id !== "handoff");
-  $("setupHint").textContent = keyless
-    ? "No image maker is set up, so you'll get a prompt and pictures to paste into the ChatGPT or Gemini app. Add a key to .env (see the README) to make pictures right here."
-    : "Gemini plans, makes and changes pictures; an OpenAI key is the backup. Keys and models live in .env.";
-  if (keyless) { $("setup").hidden = false; $("setupBtn").setAttribute("aria-expanded", "true"); }
+  for (const id of ["gemini", "openai"]) {
+    const set = s.painters.find((p) => p.id === id)?.ready;
+    $(`${id}Key`).placeholder = set ? "Key is set (paste a new one to change it)" : `Paste your ${id === "gemini" ? "Gemini" : "OpenAI"} key`;
+  }
+  keyHint(keyless
+    ? "To start, paste your Gemini key and press Save. Get one with the link above and turn on billing (about 6 cents a picture). Without a key, you get a prompt to paste into the Gemini or ChatGPT app instead."
+    : "Gemini plans, makes and changes pictures; an OpenAI key is the backup.");
+  if (keyless) { $("setup").hidden = false; $("setupBtn").setAttribute("aria-expanded", "true"); $("geminiKey").focus(); }
   $("styles").innerHTML = s.styles.map((st, i) => `<label title="${st.summary.replace(/"/g, "&quot;")}"><input type="radio" name="style" value="${st.id}" ${i === 0 ? "checked" : ""}><span>${st.label}</span></label>`).join("");
 }
+function keyHint(text, bad = false) {
+  $("setupHint").textContent = text + (bad ? "" : " Keys are saved in the .env file on this computer and only sent to Google or OpenAI.");
+  $("setupHint").classList.toggle("bad", bad);
+}
+// A pasted key goes to the studio on this computer, which saves it in .env. It is never shown again.
+$("keyForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const keys = ["gemini", "openai"].filter((id) => $(`${id}Key`).value.trim());
+  if (!keys.length) return keyHint("Paste a key first.", true);
+  for (const which of keys) {
+    const r = await fetch("/api/key", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ which, key: $(`${which}Key`).value }) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) return keyHint(out.error || "Couldn't save the key.", true);
+    $(`${which}Key`).value = "";
+  }
+  await loadSetup();
+  keyHint("Saved. You're ready: describe your thumbnail and press Make it.");
+};
 $("setupBtn").onclick = () => { const open = $("setup").hidden; $("setup").hidden = !open; $("setupBtn").setAttribute("aria-expanded", String(open)); };
 
 // ---------- tabs ----------
@@ -448,4 +470,4 @@ $("downloadBtn").onclick = async () => {
   download(c.toDataURL("image/jpeg", 0.92), `${r.kind}-${state.current + 1}.jpg`);
 };
 
-loadSetup().catch(() => notice("Couldn't reach the studio server. Start it with: npm start", "bad"));
+loadSetup().catch(() => notice("Couldn't reach the studio. Start it again: double-click Start-Windows (or Start-Mac) in the studio folder.", "bad"));

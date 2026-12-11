@@ -1,12 +1,14 @@
-// The studio's local web server: `npm start`, then open http://localhost:4321. It listens on your own computer only
-// (127.0.0.1) and refuses requests from other sites, so a web page you visit can't use your keys.
+// The studio's local web server: `npm start`, then open http://localhost:4321 (the Start files add --open, which opens
+// it for you). It listens on your own computer only (127.0.0.1) and refuses requests from other sites, so a web page
+// you visit can't use your keys.
+import { spawn } from "node:child_process";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { stripTypeScriptTypes } from "node:module";
 import { useProxyFromEnv } from "./proxy.ts";
-import { loadEnv } from "./env.ts";
+import { PAGE_KEYS, cleanKey, loadEnv, saveKey } from "./env.ts";
 useProxyFromEnv();
 loadEnv();
 const { OUTPUT_DIR, STYLES, SafetyError, create, edit, setup } = await import("./studio.ts");
@@ -66,6 +68,7 @@ async function api(req: IncomingMessage, res: ServerResponse, route: string) {
     return json(res, 200, { ...s, styles: STYLES, models: { claude: MODELS.claude, openaiText: MODELS.openaiText, geminiText: MODELS.geminiText, openaiImage: MODELS.openaiImage, geminiImage: MODELS.geminiImage } });
   }
   if (route === "/api/save" && req.method === "POST") return saveFinished(req, res);
+  if (route === "/api/key" && req.method === "POST") return savePastedKey(req, res);
   if (req.method !== "POST" || (route !== "/api/create" && route !== "/api/edit")) return json(res, 404, { error: "Not found" });
   let body: Record<string, any>;
   try { body = JSON.parse(await readBody(req)); } catch { return json(res, 413, { error: "That request was too big or not readable. Use smaller pictures." }); }
@@ -90,6 +93,19 @@ async function api(req: IncomingMessage, res: ServerResponse, route: string) {
     console.error(e);
     return json(res, 500, { error: e instanceof Error ? e.message : "Something went wrong." });
   }
+}
+
+/** A key pasted into the page is saved in .env on this computer and used right away. It is never sent back. */
+async function savePastedKey(req: IncomingMessage, res: ServerResponse) {
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(await readBody(req)); } catch { return json(res, 400, { error: "Paste your key again." }); }
+  const which = body.which === "openai" ? "openai" : body.which === "gemini" ? "gemini" : undefined;
+  const key = cleanKey(body.key);
+  if (!which) return json(res, 400, { error: "Unknown key." });
+  if (!key) return json(res, 400, { error: "That doesn't look like a key. Copy the whole key and paste it again." });
+  try { saveKey(which, key); } catch { return json(res, 500, { error: `Couldn't save the key. Put it in the .env file after ${PAGE_KEYS[which]}= instead.` }); }
+  console.log(`  Saved your ${which === "gemini" ? "Gemini" : "OpenAI"} key in .env.`);
+  return json(res, 200, { ok: true });
 }
 
 /** The browser's finished version of a Gemini picture (src/finish.ts) replaces the raw one in output/. */
@@ -121,6 +137,19 @@ const server = createServer(async (req, res) => {
   }
 });
 
+const URL_HERE = `http://localhost:${PORT}`;
+const openBrowser = () => {
+  if (!process.argv.includes("--open")) return;
+  const [cmd, args]: [string, string[]] = process.platform === "win32" ? ["cmd", ["/c", "start", "", URL_HERE]] : [process.platform === "darwin" ? "open" : "xdg-open", [URL_HERE]];
+  spawn(cmd, args, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+};
+
+server.on("error", (e: NodeJS.ErrnoException) => {
+  if (e.code !== "EADDRINUSE") throw e;
+  console.log(`\n  Thumbnail Studio is already running: ${URL_HERE}\n`);
+  openBrowser();
+});
+
 server.listen(PORT, HOST, () => {
   const s = setup();
   const label = <T>(list: { id: T; label: string }[], id: T) => list.find((c) => c.id === id)?.label;
@@ -128,5 +157,7 @@ server.listen(PORT, HOST, () => {
   console.log(`  Planner:          ${label(s.brains, s.defaults.brain)}`);
   console.log(`  New pictures:     ${label(s.painters, s.defaults.newPainter)}`);
   console.log(`  Changing pictures: ${label(s.painters, s.defaults.editPainter)}`);
-  console.log(`\n  Pictures you make are saved in ${path.relative(process.cwd(), OUTPUT_DIR) || "output"}/. Press Ctrl+C to stop.\n`);
+  if (!s.painters.some((p) => p.ready && p.id !== "handoff")) console.log(`\n  Next: paste your Gemini key into the studio page in your browser.`);
+  console.log(`\n  Pictures you make are saved in ${path.relative(process.cwd(), OUTPUT_DIR) || "output"}/. To stop, close this window or press Ctrl+C.\n`);
+  openBrowser();
 });
