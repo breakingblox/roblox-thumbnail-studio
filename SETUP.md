@@ -79,4 +79,6 @@ Open a terminal in the studio folder (step 4), run `npm start`, and open
   `GEMINI_API_KEY=` and the file must be named exactly `.env`. Then stop the studio (Ctrl+C) and run `npm start` again.
 - **Pictures fail with a billing or quota error:** billing isn't on for your key yet (step 3).
 
-Want to use an OpenAI key or a ChatGPT plan instead, or make thumbnails from Claude? See the [README](README.md).
+Optional backup: an OpenAI key from [platform.openai.com](https://platform.openai.com/api-keys), pasted after
+`OPENAI_API_KEY=` in the same file. Gemini still does the work; OpenAI takes over if there's no Gemini key, and it adds a
+free safety check of every picture. More in the [README](README.md).

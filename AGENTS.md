@@ -59,8 +59,8 @@ node src/cli.ts edit <picture> "<what should change, in their words>"
 
 Options: `--pic file.png` (extra pictures for the change), `--swap file.png --swap-name "my red car"` (put their thing
 in place of the matching object), `--area mask.png` (only change the white area of a black-and-white picture),
-`--painter handoff` (prompt and pictures to paste into an app). GPT Image is the default for changes because it keeps
-the rest of the picture closest.
+`--painter handoff` (prompt and pictures to paste into an app). Gemini makes changes too (GPT Image when only an
+OpenAI key is set); `--painter openai` is worth a try when a change needs the whole picture relit.
 
 For marked-area changes, the web studio (`npm start`, then http://localhost:4321) is easier: they paint the area, and
 everything outside it is put back exactly.

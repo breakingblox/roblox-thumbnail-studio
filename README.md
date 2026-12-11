@@ -24,23 +24,11 @@ pet or item.
 ## What you need
 
 - [Node.js](https://nodejs.org) 22.18 or newer (nothing else to install).
-- **One** AI account. One is enough: it plans, draws and changes pictures on its own.
-
-| Pick one | What to do |
-|---|---|
-| **Gemini API key** (recommended) | Get a key at [Google AI Studio](https://aistudio.google.com/apikey) and turn on billing (the free tier can't make pictures). |
-| **OpenAI API key** | Get a key at [platform.openai.com](https://platform.openai.com/api-keys). It may ask you to verify your organization for images. |
-| **ChatGPT plan** (Plus or higher), no key | Install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`. Pictures count toward your Codex limits. |
-
-Optional extras:
-- **Both a Gemini and an OpenAI key** gives the best results: Gemini makes new pictures (livelier), and GPT makes
-  changes (it keeps the rest of the picture closest). The studio picks this on its own when both keys are there.
-- **A Claude key, Claude Code (Claude plan) or Gemini CLI (Google account)** can plan the shot, but they can't draw.
-  With only one of these, the studio gives you a prompt and pictures to paste into the ChatGPT or Gemini app, and you
-  bring the result back in.
-
-Claude Code and Gemini CLI are run exactly as you would run them yourself, signed in with your own account; the studio
-never reads or stores your sign-in. Each picture costs a few cents on the APIs (see each provider's pricing page).
+- A **Gemini API key**: get one at [Google AI Studio](https://aistudio.google.com/apikey) and turn on billing (the
+  free tier can't make pictures). It plans, makes and changes pictures on its own, for about 6 cents a picture.
+- Optional: an **OpenAI API key** as a backup, from [platform.openai.com](https://platform.openai.com/api-keys) (it may
+  ask you to verify your organization for images). The studio uses it when there's no Gemini key, you can pick it in
+  "AI settings", and it adds a free safety check of every finished picture.
 
 ## Start
 
@@ -91,9 +79,8 @@ Settings > Developer > Edit Config. Previews use what your computer already has 
 ## Using it from your AI agent
 
 Open this folder in **Claude Code**, **Codex** or **Gemini CLI** and ask: *"make a thumbnail of a noob escaping a
-tsunami"*. The agent follows `AGENTS.md`: on a plan with no keys, the agent plans the shot itself (on your plan), and
-then makes the picture with an image key, with Codex's image tool, or gives you the prompt to paste. Claude Code shows
-the picture in the chat. In Claude Code on the web or in the Claude app, Gemini and OpenAI services connected to the
+tsunami"*. The agent follows `AGENTS.md` and makes the picture with your Gemini key. Claude Code shows the picture in
+the chat. In Claude Code on the web or in the Claude app, Gemini and OpenAI services connected to the
 session work too: Claude sets the studio up for them.
 
 ## Command line
