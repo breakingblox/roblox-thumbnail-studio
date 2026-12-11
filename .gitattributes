@@ -1,0 +1,3 @@
+# Keep the start files working when downloaded as a ZIP: Windows needs CRLF line endings, the Mac needs LF.
+*.bat -text
+*.command text eol=lf
