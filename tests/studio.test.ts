@@ -207,3 +207,73 @@ test("the finish leaves a good picture nearly alone and lifts a dull one", () =>
   saturate(px, 1);
   assert.ok(localContrast(px, w) >= 0);
 });
+
+// Hands: one hand per style, on every character, both arms whole. An anime character from the player's own picture
+// came out with human fingers on one arm, a lumpy block on the other, and an arm cut short at the sleeve.
+const ownCharacter = (becomes_avatar?: boolean) => plan({
+  subject: "the hero from picture 1", action: "throwing a huge punch at the camera", avatars: "none",
+  cast: [{ who: "the hero from picture 1", avatar: true, ref: 1, build: "female", face: "none" }],
+  references: [{ what: "character", describe: "an anime girl with a silver ponytail", ...(becomes_avatar === undefined ? {} : { becomes_avatar }) }],
+});
+
+test("every style that draws Roblox bodies gives the image model exactly one hand rule, its own", () => {
+  for (const id of STYLE_IDS) {
+    const pack = styleOf(id);
+    const brief = validBrief(plan(), pack)!;
+    for (const p of [shortPrompt("thumbnail", pack, "x", brief, { player: 0, style: 3 }), imagePrompt("thumbnail", pack, "x", brief, { player: 0, style: [{ flagged: false }] })]) {
+      const hands = p.split("\n").filter((l) => l.startsWith("HANDS:"));
+      if (!pack.bodies) continue; // Cute pets: no Roblox bodies to give a hand to.
+      assert.equal(hands.length, 1, id);
+      assert.equal(hands[0].includes("chunky fingers"), !!pack.fingers, id);
+      assert.equal(hands[0].includes("no fingers and no thumb") || hands[0].includes("smooth plastic about as wide"), !pack.fingers, id);
+      assert.ok(hands[0].includes("A punch or a clenched fist is") && hands[0].includes("never a short stub"), id);
+    }
+  }
+  assert.ok(["anime-3d", "anime-art", "anime-cartoon"].every((id) => styleOf(id).fingers));
+});
+
+test("a character from the player's picture in another look becomes a Roblox avatar with the style's hands", () => {
+  const pack = styleOf("anime-cartoon");
+  const brief = finishBrief(ownCharacter(true), "my character punching", pack, 1).brief!;
+  assert.equal(brief.references![0].becomesAvatar, true);
+  const short = shortPrompt("thumbnail", pack, "my character punching", brief, { player: 1, style: 3 });
+  const long = imagePrompt("thumbnail", pack, "my character punching", brief, { player: 1, style: [{ flagged: false }] });
+  for (const p of [short, long]) {
+    const picture = p.split("\n").find((l) => l.startsWith("PICTURE 1"))!;
+    assert.ok(picture.includes("becomes one") && picture.includes("never the hands drawn in the picture"));
+    assert.ok(!picture.includes("Draw this character exactly as shown"));
+    assert.ok(!p.includes("keeps the hands shown there"));
+  }
+  assert.ok(long.includes("made a Roblox avatar"));
+});
+
+test("a Roblox avatar from the player's picture keeps its own body and hands", () => {
+  const pack = styleOf("anime-cartoon");
+  const brief = finishBrief(ownCharacter(false), "my avatar punching", pack, 1).brief!;
+  const long = imagePrompt("thumbnail", pack, "my avatar punching", brief, { player: 1, style: [{ flagged: false }] });
+  assert.ok(long.includes("Draw this character exactly as shown"));
+  assert.ok(long.includes("keeps the hands shown there"));
+  assert.ok(!long.includes("made a Roblox avatar"));
+});
+
+test("with no word on what the picture shows, the image model is told both cases", () => {
+  const pack = styleOf("anime-cartoon");
+  const brief = finishBrief(ownCharacter(), "my character punching", pack, 1).brief!;
+  assert.equal(brief.references![0].becomesAvatar, undefined);
+  for (const p of [shortPrompt("thumbnail", pack, "x", brief, { player: 1, style: 3 }), shortPrompt("thumbnail", pack, "x", null, { player: 1, style: 3 })]) {
+    const line = p.split("\n").find((l) => /^PICTURES? 1|^Picture 1/.test(l))!;
+    assert.ok(line.includes("Roblox avatar") && line.includes("become"), line);
+  }
+  // Cute pets draws no Roblox bodies: a character there is kept as it is.
+  const cute = shortPrompt("thumbnail", styleOf("cute"), "x", finishBrief(ownCharacter(true), "x", styleOf("cute"), 1).brief!, { player: 1, style: 3 });
+  assert.ok(cute.includes("Draw this character exactly as shown"));
+});
+
+test("the planner says whether each picture's character becomes a Roblox avatar", () => {
+  const schema = briefSchema([], styleOf("anime-cartoon")) as { properties: { references: { items: { required: string[] } } } };
+  assert.ok(schema.properties.references.items.required.includes("becomes_avatar"));
+  assert.ok(instructions(styleOf("anime-cartoon"), "thumbnail", 1, []).includes("becomes_avatar"));
+  // Only a character can become one.
+  const car = finishBrief(plan({ references: [{ what: "vehicle", describe: "a red go-kart", becomes_avatar: true }] }), "x", styleOf("cartoon"), 1).brief!;
+  assert.equal(car.references![0].becomesAvatar, false);
+});

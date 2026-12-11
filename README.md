@@ -63,7 +63,9 @@ image maker. The studio only listens on your own computer.
 
 1. **Make:** type your idea, pick a style (Bright cartoon, Dark and dramatic, Anime 3D, Anime art, Anime cartoon, Cute pets) and press
    **Make it**. Under *More options*: icon instead of thumbnail, how many, and your own pictures (your characters, cars
-   or places to put in the shot).
+   or places to put in the shot). A Roblox avatar in your picture is drawn as it is. A character drawn any other way
+   (anime art, a sketch, a photo) becomes a Roblox avatar: their face, hair, clothes and colours carry over, with the
+   style's own Roblox body and hands.
 2. **Change:** say what should change and press **Change it**. Under *More options*:
    - **Only change an area:** paint over the part to change. Everything outside it is put back exactly.
    - **Swap in a picture:** choose a picture of your thing and name it ("my red sports car"). It replaces the matching
