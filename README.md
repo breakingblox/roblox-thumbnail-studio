@@ -51,10 +51,15 @@ on your own computer.
    - **Swap in a picture:** choose a picture of your thing and name it ("my red sports car"). It replaces the matching
      object in the scene.
    - You can also bring in a thumbnail you already have and change that.
-3. **Text:** add a title or "+1", pick a font, colour (or a fade between two), outline, shadow and tilt, and drag it
-   into place.
+3. **Text:** add text, ready-made text styles (Title, YOU!, +1, Money, Rainbow, Spooky), stickers (arrows, "!" marks,
+   cursors, sparkles, light rays, speed lines, Roblox buttons and E prompts, health bars) and your own pictures. Drag to
+   move, pull a corner to resize, turn the round handle to rotate. **Simple** gives one-tap colours, size and six
+   fonts; **Advanced** has 28 fonts, gradients (any number of colours, any angle, or radial), outline, drop shadow, the
+   white "pop" edge, 3D depth, spacing and opacity. Layers can be hidden, reordered and copied, and Undo (Ctrl+Z) takes
+   back any change.
 
-**Download** saves a 1920×1080 JPG for thumbnails, or 512×512 for icons (the sizes Roblox uses), with your text on it.
+**Download** saves a 1920×1080 JPG for thumbnails, or 512×512 for icons (the sizes Roblox uses), with your text and
+stickers on it.
 The pictures themselves (without text) are also saved in `output/`.
 
 ## Make thumbnails in a Claude Desktop chat
@@ -141,4 +146,6 @@ how to add a feature.
 ## License
 
 MIT: see [LICENSE](LICENSE). The pictures in `refs/` are AI-generated (Gemini pictures carry Google's invisible
-SynthID watermark) and are shared under the same licence.
+SynthID watermark) and are shared under the same licence. The fonts in `public/fonts/` keep their own free licences (SIL OFL or
+Apache 2.0, in the file next to each font). The sticker pictures in `public/stickers/` come from GFX asset packs whose
+licence allows sharing them here.

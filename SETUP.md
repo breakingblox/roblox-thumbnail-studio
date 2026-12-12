@@ -11,7 +11,9 @@ Go to [nodejs.org](https://nodejs.org), download the **LTS** version and install
 On this page on GitHub, click the green **Code** button, then **Download ZIP**. Unzip it somewhere easy to find, like
 your Desktop:
 
-- **Windows:** right-click the ZIP and choose **Extract All**.
+- **Windows:** right-click the ZIP, choose **Properties**, tick **Unblock** at the bottom and press **OK**. Then
+  right-click the ZIP again and choose **Extract All**. (Unblocking first stops Windows asking "The publisher could not
+  be verified" every time you start the studio.)
 - **Mac:** double-click the ZIP.
 
 ## 3. Start it
@@ -25,7 +27,8 @@ The studio opens in your browser. Keep the small black window open while you use
 
 The first time, your computer checks with you, because the file came from the internet:
 
-- **Windows:** if it asks whether to run the file, click **Run** (or **More info**, then **Run anyway**).
+- **Windows:** if it says "The publisher could not be verified", untick **Always ask before opening this file** and
+  click **Run**. (If you see "Windows protected your PC" instead, click **More info**, then **Run anyway**.)
 - **Mac:** if it says Apple can't check the file, open **System Settings**, then **Privacy & Security**, scroll down
   and click **Open Anyway**. On an older Mac, right-click `Start-Mac` and choose **Open** instead.
 

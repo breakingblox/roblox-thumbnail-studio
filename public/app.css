@@ -1,9 +1,3 @@
-@font-face { font-family: "Luckiest Guy"; src: url(/fonts/luckiestguy.ttf); font-display: swap; }
-@font-face { font-family: "Titan One"; src: url(/fonts/titanone.ttf); font-display: swap; }
-@font-face { font-family: "Lilita One"; src: url(/fonts/lilitaone.ttf); font-display: swap; }
-@font-face { font-family: "Bangers"; src: url(/fonts/bangers.ttf); font-display: swap; }
-@font-face { font-family: "Anton"; src: url(/fonts/anton.ttf); font-display: swap; }
-@font-face { font-family: "Creepster"; src: url(/fonts/creepster.ttf); font-display: swap; }
 
 :root {
   --bg: #f4f5f8; --panel: #ffffff; --line: #dfe2e8; --text: #1b1f27; --muted: #677084;
@@ -32,6 +26,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .layout { display: grid; grid-template-columns: minmax(290px, 360px) 1fr; gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; }
 @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; align-self: start; }
+/* On wide screens the panel scrolls on its own, so the picture stays in view while you edit. */
+@media (min-width: 861px) { .panel { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; } }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 14px; background: var(--bg); padding: 4px; border-radius: 10px; }
 .tabs button { border: 0; background: none; padding: 8px 4px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 700; }
 .tabs button[aria-selected="true"] { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px #0002; }
@@ -68,14 +64,6 @@ summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 .primary.small { font-size: 15px; padding: 9px 16px; }
 .suggest { display: flex; flex-wrap: wrap; gap: 6px; }
 .suggest button { border: 1px dashed var(--accent); background: none; color: var(--accent); border-radius: 999px; padding: 4px 10px; cursor: pointer; font-weight: 600; }
-.layers { display: grid; gap: 4px; }
-.layers button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.layers button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.text-edit { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
-.colours { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-weight: 600; }
-.colours label { display: inline-flex; gap: 6px; align-items: center; }
-.colours .grow { flex: 1; }
-.colours .grow input { flex: 1; }
 input[type="color"] { width: 36px; height: 28px; border: 1px solid var(--line); border-radius: 6px; padding: 0; background: none; cursor: pointer; }
 .stage { min-width: 0; display: grid; gap: 12px; align-content: start; }
 .notice { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); white-space: pre-line; }
@@ -104,3 +92,86 @@ input[type="color"] { width: 36px; height: 28px; border: 1px solid var(--line); 
 .strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #textCanvas { pointer-events: none; }
 #textCanvas.editing { pointer-events: auto; }
+
+/* ---------- Text tab: text, stickers and pictures (public/editor.js) ---------- */
+.le-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.le-tools button, .le-file, .le-props button, .le-tray button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 9px; padding: 6px 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.le-tools button:not(:disabled):hover, .le-file:hover, .le-props button:hover, .le-tray button:hover { border-color: #b9c0cc; }
+.le-tools button:disabled { opacity: .45; cursor: default; }
+.le-tools button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.le-tools #leAddText { background: var(--accent); border-color: var(--accent); color: #fff; }
+.le-sp { flex: 1; }
+.le-tray { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #f7f8fb; border: 1px solid var(--line); border-radius: 10px; }
+.le-tray button { font-size: 19px; padding: 5px 11px; background: var(--panel); }
+.le-tray button img { width: 48px; height: 48px; object-fit: contain; display: block; }
+.le-stickers { max-height: 300px; overflow-y: auto; }
+.le-stickers button { padding: 4px; }
+.le-tray-h { flex-basis: 100%; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.le-tray button.le-dark { background: #2b2f38; }
+.le-box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+.le-propsbox { display: grid; gap: 12px; }
+.le-box h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); display: flex; justify-content: space-between; }
+.le-box h3 span { color: var(--text); }
+.le-empty { margin: 0; color: var(--muted); font-size: 13px; }
+.le-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.le-layers li { display: flex; align-items: center; gap: 1px; border: 1px solid transparent; border-radius: 8px; background: #f4f5f8; }
+.le-layers li.on { border-color: var(--accent); }
+.le-layers button { border: 0; background: none; color: var(--muted); padding: 6px 6px; font-size: 13px; border-radius: 6px; cursor: pointer; }
+.le-layers button:hover { color: var(--text); background: #e8ebf1; }
+.le-layers .le-name { flex: 1; min-width: 0; text-align: left; color: var(--text); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.le-layers [aria-pressed="true"] { opacity: .5; }
+.le-props label { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 700; }
+.le-props label output { min-width: 34px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.le-props label input[type="number"] { width: 64px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+.le-props input[type="range"] { width: 100%; accent-color: var(--accent); }
+.le-props textarea { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; resize: vertical; font-weight: 700; }
+.le-l { color: var(--muted); font-size: 13px; font-weight: 700; }
+.le-colors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.le-props .le-colors button { aspect-ratio: 1; padding: 0; border-radius: 50%; border: 2px solid #000; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.le-props .le-colors button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.le-tabs { display: flex; gap: 4px; background: #f4f5f8; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.le-props .le-tabs button { flex: 1; border: 0; background: none; color: var(--muted); padding: 6px 8px; border-radius: 7px; font-size: 14px; }
+.le-props .le-tabs button[aria-selected="true"] { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px #0002; }
+.le-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-height: 210px; overflow-y: auto; padding: 2px; }
+.le-props .le-fonts button { background: #f7f8fb; padding: 7px 6px; font-size: 15px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.le-props .le-fonts-simple { max-height: none; }
+.le-props .le-fonts-simple button { font-size: 17px; padding: 9px 6px; }
+.le-props .le-fonts button[aria-selected="true"] { border-color: var(--accent); background: #e8f0fe; }
+.le-seg { display: flex; background: #f4f5f8; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.le-props .le-seg button { flex: 1; border: 0; background: none; color: var(--muted); padding: 5px 8px; border-radius: 7px; }
+.le-props .le-seg button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px #0002; }
+.le-group { border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px 9px; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.le-group legend { padding: 0 4px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.le-props .le-group legend label { display: flex; gap: 6px; align-items: center; }
+.le-group legend input, .le-check input { accent-color: var(--accent); }
+.le-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.le-props .le-row label { grid-template-columns: auto 1fr auto; flex: 1; min-width: 120px; }
+.le-row > button { flex: 1; }
+.le-props .le-check { display: flex; gap: 8px; }
+.ge { display: flex; flex-direction: column; gap: 8px; }
+.ge-bar { height: 26px; border-radius: 6px; border: 1px solid #c9ced8; cursor: copy; box-shadow: inset 0 0 0 1px #0006; }
+.ge-stops { position: relative; height: 22px; margin: -4px 8px 0; }
+.le-props .ge-stop { position: absolute; top: 0; width: 16px; height: 20px; margin-left: -8px; padding: 0; border: 2px solid #333; border-radius: 3px 3px 5px 5px; background: var(--c); cursor: ew-resize; touch-action: none; box-shadow: 0 1px 3px #0004; }
+.ge-stop::before { content: ""; position: absolute; left: 50%; top: -7px; margin-left: -5px; border: 5px solid transparent; border-bottom-color: #333; }
+.le-props .ge-stop.on { border-color: var(--accent); z-index: 2; }
+.ge-stop.on::before { border-bottom-color: var(--accent); }
+.ge-stop.gone { opacity: .3; transform: translateY(10px); }
+.ge-hint { margin: 0; color: var(--muted); font-size: 11px; }
+.ge-sel { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ge-sel .ge-hex { width: 78px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-family: ui-monospace, monospace; font-size: 12px; }
+.le-props .ge-sel label, .le-props .ge-angle label { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.le-props .ge-sel label input, .le-props .ge-angle label input { width: 52px; }
+.le-props .ge-sel > button { margin-left: auto; padding: 4px 9px; font-size: 12px; }
+.ge-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ge-row .le-seg { flex: 1; min-width: 130px; }
+.le-props .ge-row > button { padding: 5px 9px; font-size: 12px; }
+.ge-angle { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ge-dial { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #c9ced8; background: #f7f8fb; cursor: grab; touch-action: none; flex: none; }
+.ge-dial span { position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin-top: -1px; background: var(--text); transform-origin: 0 50%; border-radius: 2px; }
+.ge-dial span::after { content: ""; position: absolute; right: -3px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.ge-quick { display: flex; gap: 3px; }
+.le-props .ge-quick button { padding: 3px 6px; font-size: 11px; }
+.le-props .ge-quick button[aria-pressed="true"] { border-color: var(--accent); }
+.ge-presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.le-props .ge-presets button { height: 22px; padding: 0; border: 1px solid #c9ced8; border-radius: 5px; }
+.le-props .ge-presets button:hover { outline: 2px solid var(--text); }

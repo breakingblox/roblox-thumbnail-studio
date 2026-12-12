@@ -56,6 +56,7 @@ The ways in, each a thin layer over `studio.ts`:
 |---|---|
 | Command line (`npm run thumb -- ...`) | `src/cli.ts` |
 | Web studio (`npm start`) | `src/server.ts` (routes under `/api/`) and `public/` (`index.html`, `app.js`, `app.css`) |
+| Text tab: text, stickers, pictures | `public/editor.js` (the panel, dragging, undo) and `public/layers.js` (drawing, fonts, gradients, the sticker list); pictures in `public/stickers/`, fonts with their licences in `public/fonts/` |
 | Claude Desktop chat | `src/mcp.ts` (a connector; `npm run thumb -- claude-desktop` installs it) |
 | AI agents (Claude Code, Codex, Gemini CLI) | `AGENTS.md`, which `CLAUDE.md` and `GEMINI.md` point to |
 

@@ -88,34 +88,27 @@
       <button class="primary" id="changeBtn" type="submit">Change it</button>
     </form>
 
-    <!-- 3. Text -->
+    <!-- 3. Text, stickers and your own pictures -->
     <div id="textPane" class="pane" hidden>
-      <p class="hint">Words go on top of the picture, so they stay sharp. Drag text on the picture to move it.</p>
+      <p class="hint">Text and stickers go on top of the picture, so they stay sharp. Drag to move, pull a corner to resize, turn the round handle to rotate.</p>
       <div class="suggest" id="suggest"></div>
-      <button class="primary" type="button" id="addText">+ Add text</button>
-      <div class="layers" id="layers"></div>
-      <div class="text-edit" id="textEdit" hidden>
-        <label class="field">Text<textarea id="tText" rows="2" maxlength="120"></textarea></label>
-        <label class="field">Font<select id="tFont">
-          <option value="Luckiest Guy">Luckiest Guy</option><option value="Titan One">Titan One</option><option value="Lilita One">Lilita One</option>
-          <option value="Bangers">Bangers</option><option value="Anton">Anton</option><option value="Creepster">Creepster</option>
-        </select></label>
-        <label class="field">Size<input type="range" id="tSize" min="3" max="30" value="12"></label>
-        <div class="colours">
-          <label>Colour<input type="color" id="tFill" value="#ffffff"></label>
-          <label>Fade to<input type="color" id="tFill2" value="#ffd23f"></label>
-          <label class="check"><input type="checkbox" id="tFade"> Fade</label>
-        </div>
-        <div class="colours">
-          <label>Outline<input type="color" id="tStroke" value="#111111"></label>
-          <label class="grow">Thickness<input type="range" id="tStrokeW" min="0" max="30" value="12"></label>
-        </div>
-        <div class="colours">
-          <label class="check"><input type="checkbox" id="tShadow" checked> Shadow</label>
-          <label class="grow">Tilt<input type="range" id="tTilt" min="-30" max="30" value="0"></label>
-        </div>
-        <button type="button" class="link danger" id="tDelete">Delete this text</button>
+      <div class="le-tools">
+        <button type="button" id="leAddText">+ Text</button>
+        <button type="button" id="leStylesBtn" aria-expanded="false">Text styles ▾</button>
+        <button type="button" id="leStickersBtn" aria-expanded="false">Stickers ▾</button>
+        <label class="le-file">+ Picture<input type="file" id="leFile" accept="image/*" hidden></label>
+        <span class="le-sp"></span>
+        <button type="button" id="leUndo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="leRedo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
       </div>
+      <div class="le-tray" id="leStyles" hidden></div>
+      <div class="le-tray le-stickers" id="leStickers" hidden></div>
+      <section class="le-box">
+        <h3>Layers <span id="leCount">0</span></h3>
+        <p class="le-empty" id="leEmpty">Nothing yet. Add text, a text style, a sticker or your own picture.</p>
+        <ol class="le-layers" id="leLayers"></ol>
+      </section>
+      <div id="leProps" class="le-propsbox"></div>
     </div>
   </aside>
 
@@ -131,7 +124,7 @@
     <div class="actions" id="actions" hidden>
       <button type="button" class="primary small" id="downloadBtn">Download</button>
       <button type="button" id="useBtn">Change this one</button>
-      <button type="button" id="textBtn">Add text</button>
+      <button type="button" id="textBtn">Text &amp; stickers</button>
     </div>
     <div class="handoff" id="handoff" hidden>
       <h2>Make it in your own app</h2>
