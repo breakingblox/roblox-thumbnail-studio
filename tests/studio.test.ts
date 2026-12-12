@@ -277,3 +277,45 @@ test("the planner says whether each picture's character becomes a Roblox avatar"
   const car = finishBrief(plan({ references: [{ what: "vehicle", describe: "a red go-kart", becomes_avatar: true }] }), "x", styleOf("cartoon"), 1).brief!;
   assert.equal(car.references![0].becomesAvatar, false);
 });
+
+// Bright cartoon, as its examples look: the hero bright and vibrant, never greyed by shadow, his hair red-brown (not
+// bright orange), his head toward the camera so the smug grin isn't slid sideways, only a faint shadow under each
+// subject, and no filler trees, rocks, bushes or cacti. The other styles keep the light their examples have.
+test("Bright cartoon: bright characters, red-brown hair, face to camera, faint shadows, no filler", () => {
+  const pack = styleOf("cartoon"), brief = validBrief(plan(), pack);
+  const short = shortPrompt("thumbnail", pack, "escape the lava", brief, { player: 0, style: 3 });
+  const long = imagePrompt("thumbnail", pack, "escape the lava", brief, { player: 0, style: [{ flagged: false }] });
+  for (const p of [short, long]) {
+    assert.match(p, /bright and vibrant/);
+    assert.match(p, /never greyed/);
+    assert.match(p, /hat brim/);
+    assert.match(p, /no filler trees, rocks, bushes or cacti/);
+    assert.ok(!/orange-brown|a few plain trees|soft dark shadow/.test(p), "the old wording is gone");
+  }
+  // The long prompt draws him from the character sheet, whose hair is already red-brown.
+  assert.match(short, /deep red-brown hair with dark grooves/);
+  assert.match(short, /head turned to the camera whatever his body does, seen nearly straight on/);
+  assert.match(short, /a small, faint, soft shadow right beneath it; no long or dark cast shadows/);
+  for (const id of STYLE_IDS.filter((s) => s !== "cartoon")) {
+    const other = shortPrompt("thumbnail", styleOf(id), "x", validBrief(plan(), styleOf(id)), { player: 0, style: 3 });
+    assert.ok(!/never greyed or dulled by shadow/.test(other), `${id} keeps its own light`);
+  }
+});
+
+test("a rider is shot close and stands out from what they ride", () => {
+  const pack = styleOf("cartoon"), brief = validBrief(plan({ subject: "bacon-hair cowboy", action: "riding a galloping brown horse" }), pack);
+  const short = shortPrompt("thumbnail", pack, "become a cowboy", brief, { player: 0, style: 3 });
+  assert.match(short, /the camera is close on them: upper body and face big in the picture/);
+  assert.match(short, /His clothes and hat stand out from what he rides/);
+  assert.match(instructions(pack, "thumbnail", 0, []), /A rider stands out from what they ride/);
+});
+
+test("the finish keeps a strong colour's strength while it boosts dull ones", () => {
+  const px = new Uint8ClampedArray(400 * 4);
+  for (let i = 0; i < 400; i++) px.set([...(i < 40 ? [200, 90, 10] : i < 300 ? [90, 110, 150] : i < 360 ? [60, 140, 70] : [20, 20, 20]), 255], i * 4);
+  const before = px.slice(), r = houseTone(px);
+  const sat = (a: ArrayLike<number>, i: number) => { const m = Math.max(a[i], a[i + 1], a[i + 2]); return (m - Math.min(a[i], a[i + 1], a[i + 2])) / m; };
+  assert.ok(r.saturation > 1.2, JSON.stringify(r));
+  assert.ok(sat(px, 0) <= sat(before, 0) + 0.01, `the strong orange is not pushed further: ${[...px.slice(0, 3)]}`);
+  assert.ok(sat(px, 100 * 4) > sat(before, 100 * 4) + 0.08, "a dull blue still gets more colour");
+});

@@ -61,7 +61,7 @@ export function warmLight(data: Uint8Array | Uint8ClampedArray): number {
 }
 
 export function houseTone(data: Uint8Array | Uint8ClampedArray, saturation?: number, width?: number, opts: HouseToneOptions = {}): { scale: number; gamma: number; saturation: number; whitened: number; sky: number; clarity: number } {
-  const WHITE = 245, MAX_WHITE = 1.08, MEDIAN = 166, MIN_GAMMA = 0.78, SAT_TARGET = 0.72, MIN_SAT = 1, MAX_SAT = 1.45, NEUTRAL = 0.16, CLEAN = 0.6, LIFT = 0.28, CAST_KEEP = 0.1, CAST_LIFT = 0.55, SKY_TOP = 0.9, MAX_SKY = 1.4;
+  const WHITE = 245, MAX_WHITE = 1.08, MEDIAN = 166, MIN_GAMMA = 0.78, SAT_TARGET = 0.72, MIN_SAT = 1, MAX_SAT = 1.45, NEUTRAL = 0.16, CLEAN = 0.6, LIFT = 0.28, CAST_KEEP = 0.1, CAST_LIFT = 0.55, SKY_TOP = 0.9, MAX_SKY = 1.4, STRONG = 0.7, FULL = 0.9;
   const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
   const cast = width ? tintedWhites(data, width, !!opts.whiteSkin) : null, sky = width ? skyOf(data, width) : null;
   if (cast?.warmWhite != null && cast.warmWhite < WARM_SKIN && !opts.warmLight) warmLight(data);
@@ -94,7 +94,10 @@ export function houseTone(data: Uint8Array | Uint8ClampedArray, saturation?: num
     }
     const mx = Math.max(r, g, b, 1), s = (mx - Math.min(r, g, b)) / mx;
     const neutral = s < NEUTRAL ? Math.min(1, (NEUTRAL - s) / (NEUTRAL * 0.4)) * Math.max(0, Math.min(1, (l - 150) / 40)) : 0;
-    let f = sat * (1 - neutral) + (1 - CLEAN) * neutral;
+    // A colour that is already strong gets less of the boost, and none from 0.9 up: boosted, the bacon hair maxed out
+    // and came out bright orange, where the house examples have it red-brown.
+    const strong = s > STRONG ? Math.min(1, (s - STRONG) / (FULL - STRONG)) : 0;
+    let f = (sat > 1 ? sat - (sat - 1) * strong : sat) * (1 - neutral) + (1 - CLEAN) * neutral;
     let add = neutral > 0 && l < WHITE ? neutral * LIFT * (WHITE - l) : 0;
     const w = cast ? cast.tint[i >> 2] : 0;
     if (w > neutral) { f = sat * (1 - w) + CAST_KEEP * w; add = l < WHITE ? cast!.lift[i >> 2] * CAST_LIFT * (WHITE - l) : 0; whitened++; }
