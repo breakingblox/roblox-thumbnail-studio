@@ -1,6 +1,8 @@
 // The studio page. Talks only to the local server (src/server.ts), which calls the AI providers with your keys.
+import { createEditor } from "/editor.js";
+import { drawLayers, prepare, scaleLayers } from "/layers.js";
 const $ = (id) => document.getElementById(id);
-const state = { results: [], current: -1, newPics: [], editPics: [], swapPic: null, strokes: [], painting: false, selected: null, dragging: null, suggestions: [] };
+const state = { results: [], current: -1, newPics: [], editPics: [], swapPic: null, strokes: [], painting: false, suggestions: [] };
 const cur = () => state.results[state.current];
 
 // ---------- helpers ----------
@@ -100,8 +102,7 @@ function tab(which) {
   $("editEmpty").hidden = state.current >= 0;
   if (which !== "edit") { $("areaOnly").checked = false; setArea(false); }
   $("textCanvas").classList.toggle("editing", which === "text");
-  if (which === "text") renderLayers();
-  drawText();
+  editor.refresh();
 }
 $("tabMake").onclick = () => tab("make");
 $("tabEdit").onclick = () => tab("edit");
@@ -165,10 +166,11 @@ async function select(i) {
   for (const c of [$("textCanvas"), $("maskCanvas")]) { c.width = r.w; c.height = r.h; }
   $("textCanvas").hidden = false;
   state.strokes = [];
-  state.selected = null;
+  // Layers carried over from a picture of another size keep their place and size on this one.
+  if (r.layerSize && (r.layerSize.w !== r.w || r.layerSize.h !== r.h)) r.layers = scaleLayers(r.layers, r.w / r.layerSize.w, r.h / r.layerSize.h);
+  r.layerSize = { w: r.w, h: r.h };
   if ($("areaOnly").checked) setArea(true);
-  renderLayers();
-  drawText();
+  editor.reset();
 }
 
 /** Gemini pictures get the house finish here, on a canvas (src/finish.ts), and the saved file is updated. */
@@ -268,7 +270,7 @@ $("editPane").onsubmit = async (e) => {
     for (const image of out.images) {
       // Only the marked area changes: the rest of the picture is put back exactly as it was.
       const data = area ? await keepOutside(img, image.data) : image.data;
-      addResult({ data, file: image.file, kind: r.kind, layers: structuredClone(r.layers) });
+      addResult({ data, file: image.file, kind: r.kind, layers: structuredClone(r.layers), layerSize: { w: r.w, h: r.h } });
     }
     if (out.images.length) await select(state.results.length - 1);
     showOutcome(out);
@@ -332,121 +334,14 @@ async function keepOutside(original, changedData) {
   return out.toDataURL("image/png");
 }
 
-// ---------- 3. text ----------
-// A text layer: position as a share of the picture (x, y from 0 to 1), size as a share of its height, so it lands in
-// the same place at any size.
-const textCanvas = $("textCanvas");
-const newLayer = (text) => ({ id: crypto.randomUUID(), text, font: "Luckiest Guy", size: 12, fill: "#ffffff", fill2: "#ffd23f", fade: false, stroke: "#111111", strokeW: 12, shadow: true, tilt: 0, x: 0.5, y: 0.18 });
-
-function layerFont(l, h) { return `${Math.round((l.size / 100) * h)}px "${l.font}"`; }
-/** Draws text layers onto a context the size of the picture. */
-function paintLayers(ctx, w, h, layers, selected) {
-  for (const l of layers) {
-    const px = (l.size / 100) * h;
-    const lines = l.text.split("\n");
-    ctx.save();
-    ctx.translate(l.x * w, l.y * h);
-    ctx.rotate((l.tilt * Math.PI) / 180);
-    ctx.font = layerFont(l, h);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    const lh = px * 1.05, top = -((lines.length - 1) * lh) / 2;
-    const width = Math.max(...lines.map((t) => ctx.measureText(t).width));
-    lines.forEach((t, i) => {
-      const y = top + i * lh;
-      if (l.shadow) { ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillText(t, px * 0.06, y + px * 0.08); if (l.strokeW) { ctx.lineWidth = (l.strokeW / 100) * px; ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.strokeText(t, px * 0.06, y + px * 0.08); } }
-      if (l.strokeW) { ctx.lineWidth = (l.strokeW / 100) * px; ctx.strokeStyle = l.stroke; ctx.strokeText(t, 0, y); }
-      if (l.fade) { const g = ctx.createLinearGradient(0, y - px / 2, 0, y + px / 2); g.addColorStop(0, l.fill); g.addColorStop(1, l.fill2); ctx.fillStyle = g; } else ctx.fillStyle = l.fill;
-      ctx.fillText(t, 0, y);
-    });
-    if (selected === l.id) {
-      ctx.setLineDash([px * 0.15, px * 0.1]); ctx.lineWidth = Math.max(2, h / 400); ctx.strokeStyle = "#2f6fed";
-      const pad = px * 0.2; ctx.strokeRect(-width / 2 - pad, top - px / 2 - pad, width + pad * 2, lines.length * lh + pad * 2);
-    }
-    l._box = { w: width + px * 0.4, h: lines.length * lh + px * 0.4 };
-    ctx.restore();
-  }
-}
-function drawText() {
-  const r = cur();
-  const ctx = textCanvas.getContext("2d");
-  ctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
-  if (!r) return;
-  const editing = !$("textPane").hidden;
-  paintLayers(ctx, r.w, r.h, r.layers, editing ? state.selected : null);
-}
-function hit(r, p) {
-  for (const l of [...r.layers].reverse()) {
-    if (!l._box) continue;
-    const a = (-l.tilt * Math.PI) / 180, dx = p.x - l.x * r.w, dy = p.y - l.y * r.h;
-    const x = dx * Math.cos(a) - dy * Math.sin(a), y = dx * Math.sin(a) + dy * Math.cos(a);
-    if (Math.abs(x) <= l._box.w / 2 && Math.abs(y) <= l._box.h / 2) return l;
-  }
-  return null;
-}
-textCanvas.onpointerdown = (e) => {
-  const r = cur(); if (!r) return;
-  const p = toImage(e, textCanvas);
-  const l = hit(r, p);
-  state.selected = l?.id || null;
-  if (l) { state.dragging = { id: l.id, dx: l.x - p.x / r.w, dy: l.y - p.y / r.h }; textCanvas.setPointerCapture(e.pointerId); }
-  renderLayers(); drawText();
-};
-textCanvas.onpointermove = (e) => {
-  const r = cur(), d = state.dragging;
-  if (!r || !d) return;
-  const p = toImage(e, textCanvas), l = r.layers.find((x) => x.id === d.id);
-  l.x = Math.min(1, Math.max(0, p.x / r.w + d.dx)); l.y = Math.min(1, Math.max(0, p.y / r.h + d.dy));
-  drawText();
-};
-textCanvas.onpointerup = () => { state.dragging = null; };
-
-const FIELDS = { tText: "text", tFont: "font", tSize: "size", tFill: "fill", tFill2: "fill2", tFade: "fade", tStroke: "stroke", tStrokeW: "strokeW", tShadow: "shadow", tTilt: "tilt" };
-function selectedLayer() { return cur()?.layers.find((l) => l.id === state.selected); }
-function renderLayers() {
-  const r = cur();
-  $("layers").innerHTML = "";
-  for (const l of r?.layers || []) {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = l.text || "(empty)"; b.className = l.id === state.selected ? "on" : "";
-    b.onclick = () => { state.selected = l.id; renderLayers(); drawText(); };
-    $("layers").append(b);
-  }
-  const l = selectedLayer();
-  $("textEdit").hidden = !l;
-  if (l) for (const [id, key] of Object.entries(FIELDS)) { const el = $(id); if (el.type === "checkbox") el.checked = l[key]; else el.value = l[key]; }
-}
-for (const [id, key] of Object.entries(FIELDS)) {
-  $(id).oninput = async () => {
-    const l = selectedLayer(); if (!l) return;
-    const el = $(id);
-    l[key] = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value;
-    if (key === "font") await document.fonts.load(`40px "${l.font}"`);
-    if (key === "text") renderLayersList();
-    drawText();
-  };
-}
-function renderLayersList() { const l = selectedLayer(); const b = [...$("layers").children][cur().layers.indexOf(l)]; if (b) b.textContent = l.text || "(empty)"; }
-async function addLayer(text) {
-  const r = cur();
-  if (!r) { notice("Make or bring in a picture first.", "bad"); return; }
-  const l = newLayer(text);
-  l.y = 0.15 + (r.layers.length % 4) * 0.2;
-  await document.fonts.load(`40px "${l.font}"`);
-  r.layers.push(l);
-  state.selected = l.id;
-  renderLayers(); drawText();
-  $("tText").focus(); $("tText").select();
-}
-$("addText").onclick = () => addLayer("YOUR TEXT");
-$("tDelete").onclick = () => { const r = cur(); r.layers = r.layers.filter((l) => l.id !== state.selected); state.selected = null; renderLayers(); drawText(); };
+// ---------- 3. text, stickers and pictures (public/editor.js) ----------
+const editor = createEditor({ cur, toImage, notice, isOpen: () => !$("textPane").hidden });
 function renderSuggestions() {
   $("suggest").innerHTML = "";
   for (const s of state.suggestions) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = `+ Add "${s}"`;
-    b.onclick = () => { tab("text"); addLayer(s); };
+    b.onclick = () => { tab("text"); editor.addText(s); };
     $("suggest").append(b);
   }
 }
@@ -460,8 +355,8 @@ $("downloadBtn").onclick = async () => {
   // 16:9 from the centre if needed), icons 512x512.
   const full = canvasOf(img.naturalWidth, img.naturalHeight), fctx = full.getContext("2d");
   fctx.drawImage(img, 0, 0);
-  await Promise.all(r.layers.map((l) => document.fonts.load(`40px "${l.font}"`)));
-  paintLayers(fctx, full.width, full.height, r.layers, null);
+  await prepare(r.layers);
+  drawLayers(fctx, r.layers);
   const [W, H] = r.kind === "icon" ? [512, 512] : [1920, 1080];
   const c = canvasOf(W, H), ctx = c.getContext("2d");
   const scale = Math.max(W / full.width, H / full.height), dw = full.width * scale, dh = full.height * scale;
