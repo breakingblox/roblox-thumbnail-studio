@@ -7,6 +7,8 @@ pet or item.
 
 **New here? Follow [SETUP.md](SETUP.md): five steps, about 5 minutes, no terminal.**
 
+See **[EXAMPLES.md](EXAMPLES.md)** for thumbnails made with the studio in every style, each with exactly what was typed.
+
 <p>
 <img src="refs/cartoon/01-escape-lava-flood.jpg" width="32%" alt="Bright cartoon example: escaping a lava flood">
 <img src="refs/dramatic/02-giant-spider-dark-cave-player-holding.jpg" width="32%" alt="Dark and dramatic example: a giant spider in a cave">
